@@ -1,5 +1,4 @@
-/* ---------- Modèle de newsletter : blocs du template CiviCRM Pause IA ----------
-   Repris tels quels du prototype. */
+/* ---------- Modèle de newsletter : blocs du template CiviCRM Pause IA ---------- */
 
 const NLC={orange:'#F7931D',noir:'#222222',gris:'#666666',blanc:'#FFFFFF'};
 const NLCL=[['orange','Orange'],['noir','Noir'],['gris','Gris'],['blanc','Blanc']];

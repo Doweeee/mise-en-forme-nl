@@ -1,5 +1,4 @@
-/* ---------- Éditeur de newsletter : vue, barre de mise en forme, glisser-déposer ----------
-   Repris du prototype. */
+/* ---------- Éditeur de newsletter : vue, barre de mise en forme, glisser-déposer ---------- */
 
 /* Vue d'édition */
 const NLV={mobile:false,add:false};

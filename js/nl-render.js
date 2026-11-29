@@ -1,5 +1,5 @@
 /* ---------- Rendu : aperçu éditable (m='edit') et HTML final pour CiviCRM (m='out') ----------
-   Un seul générateur pour les deux, repris tel quel du prototype. */
+   Un seul générateur pour les deux. */
 
 /* Texte : typographie à l'export, rendu des marques autorisées */
 function typo(s){

@@ -19,38 +19,3 @@ puis on copie le HTML prêt à coller dans CiviCRM (éditeur en mode source).
 > Pour la garder ou la transmettre, utilisez **Télécharger .html**.
 >
 > Newsletters déjà publiées : https://pauseia.fr/fr/newsletters
-
-## Développement
-
-Aucune installation ni compilation : ce sont des fichiers statiques.
-
-```powershell
-powershell -ExecutionPolicy Bypass -File tools/serve.ps1
-```
-
-puis ouvrir http://localhost:8080/. La recette de test est dans [specs/001-editeur-newsletter/quickstart.md](specs/001-editeur-newsletter/quickstart.md).
-
-| Fichier | Rôle |
-|---|---|
-| `index.html` | Page et ordre de chargement des scripts |
-| `css/app.css` | Styles |
-| `js/utils.js` | Utilitaires (échappement, dates, notifications, curseur) |
-| `js/store.js` | Sauvegarde locale de la newsletter en cours |
-| `js/nl-model.js` | Blocs et modèles du template CiviCRM |
-| `js/nl-sanitize.js` | Nettoyage du texte saisi ou collé |
-| `js/nl-render.js` | Générateur unique : aperçu éditable et HTML final |
-| `js/nl-editor.js` | Vue d'édition, barre de mise en forme, glisser-déposer |
-| `js/app.js` | Affichage, événements, démarrage |
-
-## Méthode
-
-Le projet suit la démarche [Spec Kit](https://github.com/github/spec-kit) (développement guidé par les spécifications) :
-
-- [`.specify/memory/constitution.md`](.specify/memory/constitution.md) : principes du projet ;
-- [`specs/001-editeur-newsletter/`](specs/001-editeur-newsletter/) : spécification, plan, modèle de données, tâches, recette.
-
-Pour une nouvelle fonctionnalité : créer `specs/002-<nom>/spec.md`, puis `plan.md` et `tasks.md`, sur une branche `002-<nom>`.
-
-## Origine
-
-Extrait du prototype *Outil de publication Pause IA* (module Newsletter), mise en forme conservée à l'identique.

@@ -1,5 +1,4 @@
-/* ---------- Utilitaires communs ----------
-   Repris du prototype « Outil de publication Pause IA ». */
+/* ---------- Utilitaires communs ---------- */
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -7,10 +6,6 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const svgUrl=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
 
 /* Dates */
-const MOIS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
-function fd(iso){if(!iso)return'';const d=new Date(iso);return d.getDate()+' '+MOIS[d.getMonth()]}
-function fdt(iso){const d=new Date(iso);return fd(iso)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
-function fdy(iso){const[y,m,d]=iso.slice(0,10).split('-');return `${+d} ${MOIS[+m-1]} ${y}`}
 function local(d){return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16)}
 function nowIso(){const d=new Date();d.setSeconds(0,0);return local(d)}
 
