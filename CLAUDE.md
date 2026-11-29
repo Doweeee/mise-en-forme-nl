@@ -9,3 +9,4 @@
 - Nouvelle fonctionnalité : `specs/NNN-nom/` (spec.md → plan.md → tasks.md) sur une branche `NNN-nom`.
 - Tester avec le serveur `editeur-nl` de `.claude/launch.json` (ou `tools/serve.ps1`) et la recette `specs/001-editeur-newsletter/quickstart.md`.
 - Ne jamais committer de données de newsletter réelles ni de fichier `.json` d'export.
+- À chaque modification de `css/` ou `js/`, incrémenter le numéro `?v=` de toutes les balises `<link>` / `<script>` de `index.html` (GitHub Pages met les fichiers en cache 10 minutes).
