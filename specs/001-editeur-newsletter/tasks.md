@@ -26,7 +26,7 @@ Entrées : [spec.md](spec.md), [plan.md](plan.md), [data-model.md](data-model.md
 ## Phase 4 — Vérification et publication
 
 - [x] T012 Recette manuelle complète ([quickstart.md](quickstart.md))
-- [ ] T013 Dépôt GitHub et publication GitHub Pages
+- [x] T013 Dépôt GitHub et publication GitHub Pages
 
 ## Pistes (non planifiées)
 
