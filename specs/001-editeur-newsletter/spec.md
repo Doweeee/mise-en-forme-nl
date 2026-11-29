@@ -42,14 +42,14 @@ En tant que rédacteur·rice, je crée une newsletter à partir d'un modèle, je
 ### P3 — Une seule page
 
 1. La page affiche un titre « Newsletters », une phrase d'explication avec un lien vers les newsletters déjà publiées (https://pauseia.fr/fr/newsletters), puis directement l'outil de mise en page.
-2. Il n'y a qu'une newsletter en cours ; au premier lancement c'est une newsletter d'exemple. On change de modèle avec le menu « Modèle ».
+2. Il n'y a qu'une newsletter en cours ; au premier lancement c'est le modèle vierge « Actualité en IA ». Pas d'état (brouillon / prête) ni de date d'envoi : le bandeau prend le mois en cours. On change de modèle avec le menu « Modèle ».
 3. En haut à droite, « Repartir du modèle vierge » remplace la newsletter en cours par la séquence de blocs vide du modèle choisi (nom, objet, date effacés), avec « Annuler » pendant quelques secondes.
 4. En haut à droite, un bouton soleil / lune bascule entre thème clair et sombre ; le choix est mémorisé, sinon le thème du système s'applique. L'aperçu du mail reste toujours clair.
 
 ## Exigences
 
 - **E-001** Le HTML exporté est identique à celui du prototype pour une même newsletter.
-- **E-002** Le bandeau orange suit par défaut « Newsletter - <Mois Année> - <Modèle> » ; il se met à jour avec la date d'envoi prévue et le modèle tant qu'il n'a pas été modifié à la main.
+- **E-002** Le bandeau orange suit par défaut « Newsletter - <Mois Année en cours> - <Modèle> » ; il se met à jour avec le mois et le modèle tant qu'il n'a pas été modifié à la main.
 - **E-003** Les images ne sont pas hébergées par l'outil : un emplacement `[URL_IMAGE_n]` est réservé, à remplacer par l'adresse CiviCRM de l'image.
 - **E-004** Les données restent dans le navigateur (voir constitution, principe IV).
 - **E-005** Fonctionne dans les versions récentes de Chrome, Edge, Firefox et Safari, servi en HTTPS par GitHub Pages.

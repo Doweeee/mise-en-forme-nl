@@ -15,7 +15,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',renderThe
 
 Object.assign(ACT,{
  toggleTheme(){const t=isDark()?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem(THEME_KEY,t)}catch(e){}renderThemeBtn()},
- resetNl(){const d=curDoc();nlSyncAll();const keep=clone(d);d.title='';d.statut='brouillon';d.prevu='';d.nl=newNl(d.nl.tpl,'');touchDoc(d);render();window.scrollTo(0,0);
+ resetNl(){const d=curDoc();nlSyncAll();const keep=clone(d);d.title='';d.nl=newNl(d.nl.tpl,'');touchDoc(d);render();window.scrollTo(0,0);
   toast(`Newsletter remise à zéro (modèle « ${NLTPL.find(x=>x[0]===d.nl.tpl)[1]} »).`,()=>{Object.assign(d,keep);touchDoc(d);render()})}
 });
 
@@ -32,13 +32,16 @@ document.addEventListener('input',e=>{const f=e.target;
 });
 document.addEventListener('change',e=>{const f=e.target;
  const k=f.dataset.chg;if(!k)return;
- if(k==='dstat'||k==='dprevu'){const d=curDoc();d[{dstat:'statut',dprevu:'prevu'}[k]]=f.value;if(k==='dprevu'&&d.nl&&isDefTagline(d.nl.tagline)){d.nl.tagline=defTagline(d.nl.tpl,d.prevu);renderNl()}touchDoc(d);return}
- if(k==='nltpl'){const d=curDoc();d.nl.tpl=f.value;if(isDefTagline(d.nl.tagline))d.nl.tagline=defTagline(d.nl.tpl,d.prevu);touchDoc(d);renderNl();return}
+ if(k==='nltpl'){const d=curDoc();d.nl.tpl=f.value;if(isDefTagline(d.nl.tagline))d.nl.tagline=defTagline(d.nl.tpl,'');touchDoc(d);renderNl();return}
 });
 document.addEventListener('keydown',e=>{const f=e.target;if(f.dataset?.din==='title'&&e.key==='Enter'){e.preventDefault();f.blur()}});
 document.addEventListener('paste',e=>{const f=e.target;if(f.dataset?.din!=='title')return;e.preventDefault();document.execCommand('insertText',false,(e.clipboardData?.getData('text/plain')||'').replace(/\s+/g,' '))});
 
-/* Démarrage : au premier lancement, une newsletter d'exemple */
-if(!S||!Array.isArray(S.docs)||!S.docs.length){S={nextId:1,docs:[]};newDoc(nlDemo(),'Exemple de newsletter')}
+/* Démarrage : au premier lancement, le modèle vierge « Actualité en IA ».
+   L'ancienne newsletter d'exemple (premières versions), si elle est encore là, est remplacée par le modèle vierge. */
+const isOldDemo=d=>d&&d.title==='Exemple de newsletter'&&d.nl&&d.nl.objet==="Qui évalue les modèles d'IA avant leur mise en ligne ?";
+if(!S||!Array.isArray(S.docs)||!S.docs.length||isOldDemo(S.docs[0])){S={nextId:1,docs:[]};newDoc(newNl('actu',''),'')}
+/* Bandeau par défaut : toujours le mois en cours */
+{const d=curDoc();if(isDefTagline(d.nl.tagline)){d.nl.tagline=defTagline(d.nl.tpl,'');save()}}
 renderThemeBtn();
 render();

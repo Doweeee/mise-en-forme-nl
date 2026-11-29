@@ -9,7 +9,7 @@ powershell -ExecutionPolicy Bypass -File tools/serve.ps1
 1. **Page** : le titre « Newsletters », la phrase d'explication et le lien « Newsletters déjà publiées » sont au-dessus de l'éditeur. Thème clair et sombre lisibles.
 2. **Thème** : le bouton lune / soleil en haut à droite bascule clair / sombre ; recharger la page garde le choix.
 3. **Remise à zéro** : « Repartir du modèle vierge » vide la newsletter (séquence du modèle choisi) ; « Annuler » la restaure.
-4. **Premier lancement** (navigateur vierge ou fenêtre privée) : « Exemple de newsletter » s'affiche dans l'éditeur.
+4. **Premier lancement** (navigateur vierge ou fenêtre privée) : l'éditeur affiche le modèle vierge « Actualité en IA » (nom et objet vides), sans menu d'état ni date d'envoi.
 5. **Saisie** : écrire dans un article, recharger la page : le texte est toujours là.
 6. **Barre de mise en forme** : sélectionner un mot → Gras, couleur orange, Lien (saisir une adresse) ; Sous-titre et Puce sur un paragraphe ; « + Image » réserve un emplacement.
 7. **Collage** : coller un texte depuis Word ou une page web : seul le texte brut arrive.

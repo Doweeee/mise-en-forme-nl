@@ -20,7 +20,7 @@ Entrées : [spec.md](spec.md), [plan.md](plan.md), [data-model.md](data-model.md
 - [x] T008 État, sauvegarde et routage (`js/store.js`)
 - [x] T009 Page unique : en-tête « Newsletters » avec lien vers les newsletters publiées, puis l'éditeur (`index.html`, `js/app.js`)
 - [x] T010 ~~Liste, duplication, suppression, export / import JSON~~ : retirés avant publication (demande du 2026-11-29)
-- [x] T011 Exemple de newsletter au premier lancement
+- [x] T011 Modèle vierge « Actualité en IA » au premier lancement (plus d'exemple ni d'état / date d'envoi)
 - [x] T011b Boutons en haut à droite : thème clair / sombre, « Repartir du modèle vierge »
 
 ## Phase 4 — Vérification et publication

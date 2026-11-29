@@ -15,8 +15,6 @@ Seul le premier document (`docs[0]`) est affiché et modifié.
 | `id` | nombre | Identifiant local |
 | `title` | texte | Nom interne, non envoyé |
 | `updated` | `AAAA-MM-JJTHH:MM` | Dernière modification |
-| `statut` | `brouillon` \| `pret` | État |
-| `prevu` | `AAAA-MM-JJ` ou vide | Envoi prévu (sert au bandeau) |
 | `nl` | Newsletter | Contenu |
 
 ## Newsletter

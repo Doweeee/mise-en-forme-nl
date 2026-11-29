@@ -52,8 +52,6 @@ function vNl(d){
   <div class="dmeta">
    <span class="tpill nl">Newsletter</span>
    <label class="row" style="gap:6px">Modèle <select data-chg="nltpl">${NLTPL.map(([k,l])=>`<option value="${k}" ${d.nl.tpl===k?'selected':''}>${l}</option>`).join('')}</select></label>
-   <select data-chg="dstat" aria-label="État"><option value="brouillon" ${d.statut!=='pret'?'selected':''}>Brouillon</option><option value="pret" ${d.statut==='pret'?'selected':''}>Prête</option></select>
-   <label class="row" style="gap:6px">Envoi prévu <input type="date" data-chg="dprevu" value="${d.prevu||''}"></label>
   </div>
   <label class="f" style="max-width:720px;margin-bottom:14px"><span class="lab">Objet du mail<span class="hint">à reporter dans CiviCRM à l'envoi, n'apparaît pas dans la newsletter</span></span><input type="text" data-nlin="objet" value="${esc(d.nl.objet||'')}" placeholder="Objet visible dans la boîte de réception"></label>
   <div class="nlbar">
@@ -166,7 +164,7 @@ document.addEventListener('pointerup',()=>{
 Object.assign(ACT,{
  nlView(b){NLV.mobile=b.dataset.v==='1';tbHide();vNl(curDoc())},
  nlCopy(){nlSyncAll();const h=nlExport(curDoc().nl);try{navigator.clipboard.writeText(h).then(()=>toast("HTML copié. Dans CiviCRM, collez-le dans l'éditeur en mode source."),()=>toast('Copie refusée par le navigateur.'))}catch(_){toast('Copie refusée par le navigateur.')}},
- nlDownload(){nlSyncAll();const d=curDoc();const ml=moisLabel(d.prevu).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,'-');downloadFile(`pauseia-newsletter-${ml}.html`,new Blob([nlExport(d.nl)],{type:'text/html'}))},
+ nlDownload(){nlSyncAll();const d=curDoc();const ml=moisLabel().normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,'-');downloadFile(`pauseia-newsletter-${ml}.html`,new Blob([nlExport(d.nl)],{type:'text/html'}))},
  nlMove(b){const nl=nlOf(),i=+b.dataset.i,j=i+ +b.dataset.v;if(j<0||j>=nl.blocks.length||nl.blocks[j].t==='hero'||nl.blocks[i].t==='hero')return;[nl.blocks[i],nl.blocks[j]]=[nl.blocks[j],nl.blocks[i]];touchDoc(curDoc());renderNl()},
  nlDel(b){const d=curDoc(),nl=d.nl,i=+b.dataset.i,x=nl.blocks[i];nl.blocks.splice(i,1);touchDoc(d);renderNl();toast('Bloc supprimé.',()=>{nl.blocks.splice(i,0,x);touchDoc(d);renderNl()})},
  nlAddMenu(){NLV.add=!NLV.add;NLV.plus=null;renderNl()},

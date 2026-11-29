@@ -46,19 +46,6 @@ function newNl(tpl,prevu){
  if(tpl!=='actu'){blocks[3].fond='clair';blocks[4].style='sombre';blocks[4].label='Pour aller plus loin'}
  return{tpl,objet:'',tagline:defTagline(tpl,prevu),blocks};
 }
-function nlDemo(){
- const nl=newNl('actu','');
- nl.objet="Qui évalue les modèles d'IA avant leur mise en ligne ?";
- nl.blocks=[
-  {t:'hero',titre:'Qui évalue <span data-c="orange">les modèles</span> avant leur mise en ligne ?',accroche:''},
-  {t:'sommaire',style:'clair',label:'Au sommaire ce mois-ci',intro:''},
-  {t:'article',titre:'Un laboratoire publie <span data-c="orange">sa propre évaluation</span>',court:'Un laboratoire s’évalue lui-même',
-   corps:[{t:'p',h:"Le document, rédigé par l'entreprise elle-même, décrit les tests menés avant le déploiement."},{t:'h3',h:'Ce qui manque'},{t:'p',h:"Une partie des résultats <strong>n'est pas rendue publique</strong>."},{t:'btn',texte:"Lire l'évaluation",lien:''}]},
-  {t:'article',titre:'Un baromètre <span data-c="orange">à lire avec précaution</span>',court:'',
-   corps:[{t:'p',h:"Sondage en ligne. Méthodologie et taille d'échantillon à vérifier avant toute reprise de chiffre."},{t:'btn',texte:'Voir le baromètre',lien:''}]},
-  {t:'pauseia',actus:[{titre:'',court:'',corps:[]}]}];
- return nl;
-}
 const nlOf=()=>{const d=curDoc();return d&&d.nl};
 function getP(o,path){return path.split('.').reduce((x,k)=>x==null?x:x[k],o)}
 function setP(o,path,v){const ks=path.split('.');const last=ks.pop();const t=ks.reduce((x,k)=>x[k],o);t[last]=v}

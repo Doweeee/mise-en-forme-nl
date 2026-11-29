@@ -11,4 +11,4 @@ const ACT={};
 /* La newsletter en cours */
 const curDoc=()=>S&&S.docs[0];
 function touchDoc(d){d.updated=nowIso();save()}
-function newDoc(nl,title){const d={id:S.nextId++,title:title||'',updated:nowIso(),statut:'brouillon',prevu:'',nl};S.docs.push(d);save();return d}
+function newDoc(nl,title){const d={id:S.nextId++,title:title||'',updated:nowIso(),nl};S.docs.push(d);save();return d}
