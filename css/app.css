@@ -136,7 +136,7 @@ span.nlf:empty{display:inline-block;min-width:60px}
 
 /* ---------- Bandeau du haut (propre à cette version autonome) ---------- */
 .topbar{display:flex;align-items:center;gap:16px;padding:12px 32px;background:var(--surface);border-bottom:1px solid var(--line)}
-.topbar .brand{display:flex;align-items:baseline;gap:12px;text-decoration:none}
+.topbar .brand{display:flex;align-items:center;gap:12px;text-decoration:none}
 .topbar .wm{font:600 20px/1 var(--font-display);color:var(--accent)}
 .topbar .sub{white-space:nowrap;font:500 10px var(--font-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.12em}
 .main{min-width:0}
@@ -144,3 +144,5 @@ span.nlf:empty{display:inline-block;min-width:60px}
 
 .head p a{color:var(--count);text-underline-offset:2px}
 .topbar .theme-btn{border:1px solid var(--line)}
+.topbar .logo{display:block;flex:none}
+.head p{max-width:none}
