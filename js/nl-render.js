@@ -72,7 +72,7 @@ function bSommaire(m,b,i,nl,N){
  let rows=arts.map(([x,k])=>row(pad2n(N.num[k]),'#actu'+N.num[k],court(x,'blocks.'+k,x.titre))).join('');
  if(pz){const [x,k]=pz;rows+=row(pad2n(N.pn),'#pauseia','Actualités Pause IA');
   rows+=x.actus.map((a,j)=>`<tr><td style="font-family:'Roboto Slab',Georgia,serif;font-weight:300;font-size:13px;color:#666666;padding:3px 0 3px 24px;"><span style="font-family:'Saira Condensed',sans-serif;font-weight:700;color:#F7931D;font-size:12px;opacity:0.75;margin-right:8px;">•</span><a href="#pauseia-${j+1}" style="color:#222222;text-decoration:none;">${court(a,`blocks.${k}.actus.${j}`,a.titre)}</a></td></tr>`).join('')}
- return `<tr><td class="toc-pad" style="background-color:#F5F5F5;border-left:4px solid #F7931D;padding:24px 28px;">${fld(m,'p',ST.saira,P+'.label',b.label,'Au sommaire ce mois-ci',{plain:true})}<table border="0" cellpadding="0" cellspacing="0" role="presentation" width="100%"><tbody>${rows}</tbody></table></td></tr>`;
+ return `<tr><td class="toc-pad" style="background-color:#FFFFFF;border-left:4px solid #F7931D;padding:24px 28px;">${fld(m,'p',ST.saira,P+'.label',b.label,'Au sommaire ce mois-ci',{plain:true})}<table border="0" cellpadding="0" cellspacing="0" role="presentation" width="100%"><tbody>${rows}</tbody></table></td></tr>`;
 }
 function blockRows(m,b,i,nl,N){
  const P=`blocks.${i}`,D={dark:true};

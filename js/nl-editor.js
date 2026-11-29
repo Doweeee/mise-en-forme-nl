@@ -47,7 +47,6 @@ let chkT;const checksSoon=()=>{clearTimeout(chkT);chkT=setTimeout(renderChecks,3
 function nlFocus({path,k,off}){const el=document.querySelector(`[data-z="${path}"]`)||document.querySelector(`[data-f="${path}"]`);if(!el)return;const tgt=el.dataset.z?el.children[k||0]:el;if(tgt)setCaret(tgt,off??0)}
 function vNl(d){
  $('#view').innerHTML=`<div class="nled">
-  <div class="dtitle" contenteditable="true" data-din="title" data-ph="Nom interne de la newsletter">${esc(d.title)}</div>
   <div class="dmeta">
    <span class="tpill nl">Newsletter</span>
    <label class="row" style="gap:6px">Modèle <select data-chg="nltpl">${NLTPL.map(([k,l])=>`<option value="${k}" ${d.nl.tpl===k?'selected':''}>${l}</option>`).join('')}</select></label>

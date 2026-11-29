@@ -28,14 +28,11 @@ document.addEventListener('input',e=>{const f=e.target;
  if(f.dataset.nlimg){nlInput(f);const d=curDoc(),ks=f.dataset.nlimg.split('.'),k=+ks.pop(),it=getP(d.nl,ks.join('.'))[k];it.src=f.value;f.closest('[data-img]').dataset.src=f.value;const box=f.closest('[data-img]'),c=box.querySelector('code');if(c)c.textContent=f.value.trim()||`[URL_IMAGE_${box.dataset.n}]`;touchDoc(d);checksSoon();return}
  if(f.dataset.nlin!==undefined){const d=curDoc();setP(d.nl,f.dataset.nlin,f.value);touchDoc(d);checksSoon();if(f.dataset.nlin==='objet')renderChecks();return}
  if(f.isContentEditable&&f.closest('.nl-mail')){nlInput(f);return}
- if(f.dataset.din==='title'){const d=curDoc();d.title=f.textContent;if(!f.textContent)f.innerHTML='';touchDoc(d)}
 });
 document.addEventListener('change',e=>{const f=e.target;
  const k=f.dataset.chg;if(!k)return;
  if(k==='nltpl'){const d=curDoc();d.nl.tpl=f.value;if(isDefTagline(d.nl.tagline))d.nl.tagline=defTagline(d.nl.tpl,'');touchDoc(d);renderNl();return}
 });
-document.addEventListener('keydown',e=>{const f=e.target;if(f.dataset?.din==='title'&&e.key==='Enter'){e.preventDefault();f.blur()}});
-document.addEventListener('paste',e=>{const f=e.target;if(f.dataset?.din!=='title')return;e.preventDefault();document.execCommand('insertText',false,(e.clipboardData?.getData('text/plain')||'').replace(/\s+/g,' '))});
 
 /* Démarrage : au premier lancement, le modèle vierge « Actualité en IA ».
    L'ancienne newsletter d'exemple (premières versions), si elle est encore là, est remplacée par le modèle vierge. */
