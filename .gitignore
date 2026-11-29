@@ -1,0 +1,12 @@
+# Exports de newsletters (données de travail, pas du code)
+*.json
+!.claude/launch.json
+pauseia-newsletter-*.html
+
+# Réglages personnels de Claude Code
+.claude/settings.local.json
+
+# Système
+Thumbs.db
+desktop.ini
+.DS_Store
