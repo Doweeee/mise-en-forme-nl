@@ -7,7 +7,7 @@ puis on copie le HTML prêt à coller dans CiviCRM (éditeur en mode source).
 
 ## Utilisation
 
-1. L'éditeur s'ouvre. Choisit entre le modèle **Actualité en IA** et **Actualité de Pause IA**.
+1. L'éditeur s'ouvre. Choisit entre le modèle **Actualité en IA** ou **Actualité de Pause IA**.
 2. Écrivez directement dans l'aperçu. Le curseur dans un texte fait apparaître la barre de mise en forme
    (gras, lien, couleurs de la charte, sous-titre, puce, image).
 3. La marge à droite de chaque bloc permet de le déplacer (↑ ↓) ou de le supprimer (✕) ; le **+** sous un bloc ajoute un encart.
