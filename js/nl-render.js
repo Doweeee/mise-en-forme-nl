@@ -14,6 +14,7 @@ function rich(c,ctx,m){
   if(x.nodeType===3)return txt(x.textContent,m);if(x.nodeType!==1)return'';
   const tag=x.tagName.toLowerCase(),inner=walk(x);
   if(tag==='strong')return `<strong style="font-weight:700;color:${ctx.dark?'#FFFFFF':'#222222'};">${inner}</strong>`;
+  if(tag==='em'||tag==='i')return `<em style="font-style:italic;">${inner}</em>`;
   if(tag==='a')return `<a href="${esc(x.getAttribute('href')||'')}" style="color:#F7931D;text-decoration:underline;">${inner}</a>`;
   if(tag==='span'&&NLC[x.dataset.c])return `<span style="color:${NLC[x.dataset.c]};">${inner}</span>`;
   if(tag==='br')return'<br />';return inner;
@@ -33,17 +34,31 @@ function zone(m,path,items,o){
  const ctx=o.ctx||{dark:false},sp=o.p||ST.p,sh=ctx.dark?ST.h3Dark:ST.h3,sl=ctx.dark?ST.liDark:ST.li;
  if(m==='out'){
   let out='',lis=[];const flush=()=>{if(lis.length){out+=`<table border="0" cellpadding="0" cellspacing="0" role="presentation" style="margin:0 0 28px;" width="100%"><tbody>${lis.map(h=>`<tr><td style="${sl}"><span style="color:#F7931D;font-weight:700;margin-right:8px;">›</span>${h}</td></tr>`).join('')}</tbody></table>`;lis=[]}};
-  const vis=(items||[]).filter(it=>it.t==='img'||(it.t==='quote'&&(it.texte||'').trim())||(it.t==='btn'&&(it.texte||'').trim())||plainOf(it.h));
-  vis.forEach((it,vi)=>{if(it.t==='btn'){flush();out+=button('out','',it,vi<vis.length-1);return}if(it.t==='quote'){flush();out+=quoteOut(it);return}if(it.t==='img'){flush();const n=++IMGN.n;out+=`\u0001${esc((it.src||'').trim()||`[URL_IMAGE_${n}]`)}\u0001`;return}const h=rich(it.h,ctx,'out');if(it.t==='li'){lis.push(h);return}flush();out+=it.t==='h3'?`<h3 style="${sh}">${h}</h3>`:`<p style="${sp}">${h}</p>`});
+  const vis=(items||[]).filter(it=>it.t==='img'||it.t==='duo'||(it.t==='quote'&&(it.texte||'').trim())||(it.t==='btn'&&(it.texte||'').trim())||plainOf(it.h));
+  vis.forEach((it,vi)=>{if(it.t==='btn'){flush();out+=button('out','',it,vi<vis.length-1);return}if(it.t==='quote'){flush();out+=quoteOut(it);return}
+   /* Images et lignes image + bouton : pleine largeur, hors marges du bloc (voir bleedImages) */
+   if(it.t==='img'){flush();const n=++IMGN.n;out+=`\u0001<tr><td style="padding:0;"><img src="${esc((it.src||'').trim()||`[URL_IMAGE_${n}]`)}" alt="" style="width:100%;height:auto;display:block;" width="620" /></td></tr>\u0001`;return}
+   if(it.t==='duo'){flush();out+=`\u0001${duoOut(it,ctx)}\u0001`;return}
+   const h=rich(it.h,ctx,'out');if(it.t==='li'){lis.push(h);return}flush();out+=it.t==='h3'?`<h3 style="${sh}">${h}</h3>`:`<p style="${sp}">${h}</p>`});
   flush();return out;
  }
  const list=(items&&items.length)?items:[{t:'p',h:''}];
  return `<div class="nlz" contenteditable="true" spellcheck="true" data-z="${path}"${ctx.dark?' data-dark="1"':''}>${list.map((it,k)=>{const h=rich(it.h,ctx,'edit')||'<br>';const ph=list.length===1&&!plainOf(it.h)?` data-ph="${esc(o.ph||'Texte…')}"`:'';
-  if(it.t==='img'){const n=++IMGN.n;return `<div class="nl-imgph" contenteditable="false" data-img="1" data-n="${n}" data-src="${esc(it.src||'')}"><b>[Image ${n}]</b><span>Emplacement réservé. Dans le HTML : <code>${esc((it.src||'').trim()||`[URL_IMAGE_${n}]`)}</code></span><input type="text" data-nlimg="${path}.${k}" value="${esc(it.src||'')}" placeholder="Adresse CiviCRM de l'image, si vous l'avez déjà (facultatif)" aria-label="Adresse de l'image ${n}"><button class="btn ghost sm" data-act="nlItemDel" data-z="${path}" data-k="${k}">Retirer</button></div>`}
+  if(it.t==='duo')return duoEdit(it,path,k,ctx);
+  if(it.t==='img'){const n=++IMGN.n;return `<div class="nl-imgph" contenteditable="false" data-img="1" data-n="${n}" data-src="${esc(it.src||'')}" data-nom="${esc(it.nom||'')}"><b>[Image ${n}]${it.nom?` <i>${esc(it.nom)}</i>`:''}</b><span>Emplacement réservé. Dans le HTML : <code>${esc((it.src||'').trim()||`[URL_IMAGE_${n}]`)}</code></span><input type="text" data-nlimg="${path}.${k}" value="${esc(it.src||'')}" placeholder="Adresse CiviCRM de l'image, si vous l'avez déjà (facultatif)" aria-label="Adresse de l'image ${n}"><button class="btn ghost sm" data-act="nlItemDel" data-z="${path}" data-k="${k}">Retirer</button></div>`}
   if(it.t==='btn')return `<div class="nl-btn" contenteditable="false" data-btn="1"><table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation" style="margin:8px auto 0;"><tbody><tr><td align="center" style="border-radius:3px;background-color:#F7931D;"><span class="nlq" contenteditable="true" data-qk="texte" data-ph="Libellé du bouton" style="${ST.btnA}">${esc(it.texte||'')}</span></td></tr></tbody></table><div class="nl-ui"><input type="text" data-nlbl="1" value="${esc(it.lien||'')}" placeholder="Lien du bouton (https://…)" aria-label="Lien du bouton"><button class="btn ghost sm" data-act="nlItemDel" data-z="${path}" data-k="${k}">Retirer le bouton</button></div></div>`;
   if(it.t==='quote')return `<div class="nl-q" contenteditable="false" data-quote="1"><table border="0" cellpadding="0" cellspacing="0" role="presentation" style="margin:28px 0 8px;" width="100%"><tbody><tr><td style="border-left:4px solid #F7931D;background-color:#FFF8F2;padding:20px 24px;"><p style="${QP.replace('font-style:italic;','margin:0 0 8px;font-style:italic;')}">«&nbsp;<span class="nlq" contenteditable="true" data-qk="texte" data-ph="Citation exacte, sans reformulation">${esc(it.texte||'')}</span>&nbsp;»</p><p class="nlq" contenteditable="true" data-qk="auteur" data-ph="Prénom Nom, titre, organisation ou date" style="${QA}">${esc(it.auteur||'')}</p></td></tr></tbody></table><div class="nl-ui"><button class="btn ghost sm" data-act="nlItemDel" data-z="${path}" data-k="${k}">Retirer la citation</button></div></div>`;
   return it.t==='h3'?`<h3 style="${sh}"${ph}>${h}</h3>`:it.t==='li'?`<p class="nl-li" style="${sl}"${ph}>${h}</p>`:`<p style="${sp}"${ph}>${h}</p>`}).join('')}</div>`;
 }
+/* Image et bouton sur une même ligne (50 / 50), pleine largeur, fond du bloc */
+const BTN_TD='<table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation"><tbody><tr><td align="center" style="border-radius:3px;background-color:#F7931D;">';
+function duoOut(it,ctx){const n=++IMGN.n,bg=ctx.dark?'#222222':'#FFFFFF',src=esc((it.src||'').trim()||`[URL_IMAGE_${n}]`);
+ const bt=(it.texte||'').trim()?`${BTN_TD}<a href="${esc(it.lien||'')}" style="${ST.btnA.replace('padding:14px 32px;','padding:14px 20px;line-height:1.4;')}">${typo(it.texte.trim())}</a></td></tr></tbody></table>`:'';
+ return `<tr><td style="padding:0;background-color:${bg};"><table border="0" cellpadding="0" cellspacing="0" role="presentation" width="100%"><tbody><tr><td style="width:50%;padding:0;vertical-align:middle;" valign="middle" width="50%"><img alt="" src="${src}" style="width:100%;max-width:310px;height:auto;display:block;" width="310" /></td><td align="center" style="width:50%;padding:0 16px;vertical-align:middle;text-align:center;" valign="middle" width="50%">${bt}</td></tr></tbody></table></td></tr>`}
+function duoEdit(it,path,k,ctx){const n=++IMGN.n;
+ return `<div class="nl-duo${ctx.dark?' dark':''}" contenteditable="false" data-duo="1" data-nom="${esc(it.nom||'')}"><div class="nl-duo-img"><b>[Image ${n}]${it.nom?` <i>${esc(it.nom)}</i>`:''}</b><code data-n="${n}">${esc((it.src||'').trim()||`[URL_IMAGE_${n}]`)}</code><input type="text" data-k="src" data-nlbl="1" value="${esc(it.src||'')}" placeholder="Adresse CiviCRM de l'image (facultatif)" aria-label="Adresse de l'image ${n}"></div>
+ <div class="nl-duo-btn">${BTN_TD}<span class="nlq" contenteditable="true" data-qk="texte" data-ph="Libellé du bouton" style="${ST.btnA.replace('padding:14px 32px;','padding:14px 20px;line-height:1.4;')}">${esc(it.texte||'')}</span></td></tr></tbody></table><input type="text" data-k="lien" data-nlbl="1" value="${esc(it.lien||'')}" placeholder="Lien du bouton (https://…)" aria-label="Lien du bouton"></div>
+ <button class="btn ghost sm nl-duo-del" data-act="nlItemDel" data-z="${path}" data-k="${k}">Retirer</button></div>`}
 function button(m,path,bt,spaced){
  if(!bt)return'';
  if(m==='out'){if(!plainOf(esc(bt.texte||'')))return'';return `<table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation"><tbody><tr><td align="center" style="border-radius:3px;background-color:#F7931D;"><a href="${esc(bt.lien||'')}" style="${ST.btnA}">${typo(bt.texte)}</a></td></tr></tbody></table>${spaced?'<table border="0" cellpadding="0" cellspacing="0" role="presentation" width="100%"><tbody><tr><td height="28" style="font-size:0;line-height:0;">&nbsp;</td></tr></tbody></table>':''}`}
@@ -51,25 +66,27 @@ function button(m,path,bt,spaced){
  <div class="nl-ui"><input type="text" data-nlin="${path}.lien" value="${esc(bt.lien||'')}" placeholder="Lien du bouton (https://…)" aria-label="Lien du bouton"></div>`;
 }
 function bArticle(m,b,i,nl,N){
- const n=N.num[i],P=`blocks.${i}`;
+ const n=N.num[i],P=`blocks.${i}`,dk=b.fond==='sombre',ctx={dark:dk};
+ const num=n?`<span style="color:#F7931D;margin-right:8px;">${pad2n(n)}</span>`:'';
+ const hs=`font-family:'Montserrat',Arial,sans-serif;font-weight:900;font-size:22px;line-height:1.2;color:${dk?'#FFFFFF':'#222222'};margin:0 0 16px;`;
  const h2=b.titre===null?'':nl.tpl==='actu'
-  ?(m==='out'?`<h2 style="font-family:'Montserrat',Arial,sans-serif;font-weight:900;font-size:22px;line-height:1.2;color:#222222;margin:0 0 16px;"><span style="color:#F7931D;margin-right:8px;">${pad2n(n)}</span>${rich(b.titre,{dark:false},'out')}</h2>`
-    :`<h2 style="font-family:'Montserrat',Arial,sans-serif;font-weight:900;font-size:22px;line-height:1.2;color:#222222;margin:0 0 16px;"><span style="color:#F7931D;margin-right:8px;">${pad2n(n)}</span>${fld(m,'span','',P+'.titre',b.titre,"Titre de l'article : sélectionnez des mots pour les colorer")}</h2>`)
-  :fld(m,'h2',"font-family:'Montserrat',Arial,sans-serif;font-weight:900;font-size:22px;line-height:1.25;color:#F7931D;margin:0 0 44px;text-transform:uppercase;letter-spacing:0.01em;",P+'.titre',b.titre,"Titre de l'article");
- return `<tr><td class="content-pad" id="actu${n}" style="padding:40px 32px;background-color:#FFFFFF;text-align:center;">${h2}${zone(m,P+'.corps',b.corps,{ph:"Texte de l'article"})}</td></tr>`;
+  ?(m==='out'?(plainOf(b.titre)?`<h2 style="${hs}">${num}${rich(b.titre,ctx,'out')}</h2>`:'')
+    :`<h2 style="${hs}">${num}${fld(m,'span','',P+'.titre',b.titre,"Titre de l'article : sélectionnez des mots pour les colorer",{ctx})}</h2>`)
+  :fld(m,'h2',"font-family:'Montserrat',Arial,sans-serif;font-weight:900;font-size:22px;line-height:1.25;color:#F7931D;margin:0 0 44px;text-transform:uppercase;letter-spacing:0.01em;",P+'.titre',b.titre,"Titre de l'article",{ctx,opt:true});
+ return `<tr><td class="content-pad" id="${anchorOf(N,i)}" style="padding:40px 32px;background-color:${dk?'#222222':'#FFFFFF'};text-align:center;">${h2}${zone(m,P+'.corps',b.corps,{ctx,p:dk?ST.pDark:ST.p,ph:"Texte de l'article"})}</td></tr>`;
 }
 const QP="font-family:'Roboto Slab',Georgia,serif;font-weight:300;font-size:16px;line-height:1.75;color:#222222;font-style:italic;text-align:left;",QA="font-family:'Saira Condensed',sans-serif;font-weight:700;font-size:10px;color:#F7931D;letter-spacing:0.15em;text-transform:uppercase;font-style:normal;margin:0;";
 function quoteOut(it){const au=(it.auteur||'').trim();return `<table border="0" cellpadding="0" cellspacing="0" role="presentation" style="margin:28px 0;" width="100%"><tbody><tr><td style="border-left:4px solid #F7931D;background-color:#FFF8F2;padding:20px 24px;"><p style="${QP.replace('font-style:italic;',`margin:0 0 ${au?'8px':'0'};font-style:italic;`)}">«&nbsp;${typo((it.texte||'').trim())}&nbsp;»</p>${au?`<p style="${QA}">${typo(au)}</p>`:''}</td></tr></tbody></table>`}
 
 function bSommaire(m,b,i,nl,N){
- const P=`blocks.${i}`,arts=nl.blocks.map((x,k)=>[x,k]).filter(([x])=>x.t==='article'),pz=nl.blocks.map((x,k)=>[x,k]).find(([x])=>x.t==='pauseia');
+ const P=`blocks.${i}`,arts=nl.blocks.map((x,k)=>[x,k]).filter(([x])=>x.t==='article'&&x.titre!==null),pz=nl.blocks.map((x,k)=>[x,k]).find(([x])=>x.t==='pauseia');
  const court=(x,path,fallback)=>m==='out'?typo(plainOf(esc(x.court||''))?x.court.trim():plainOf(fallback)):`<span class="nlf plain" contenteditable="true" data-f="${path}.court" data-ph="${esc(plainOf(fallback)||'Titre court')}">${esc(x.court||'')}</span>`;
  if(b.style==='sombre'){
-  const rows=arts.map(([x,k])=>`<tr><td style="font-family:'Montserrat',Arial,sans-serif;font-weight:700;font-size:14px;padding:8px 0;border-bottom:1px solid #444444;letter-spacing:0.02em;"><a href="#actu${N.num[k]}" style="color:#F7931D;text-decoration:none;text-transform:uppercase;">${court(x,'blocks.'+k,x.titre)}</a></td></tr>`).join('');
+  const rows=arts.map(([x,k])=>`<tr><td style="font-family:'Montserrat',Arial,sans-serif;font-weight:700;font-size:14px;padding:8px 0;border-bottom:1px solid #444444;letter-spacing:0.02em;"><a href="#${anchorOf(N,k)}" style="color:#F7931D;text-decoration:none;text-transform:uppercase;">${court(x,'blocks.'+k,x.titre)}</a></td></tr>`).join('');
   return `<tr><td class="toc-pad" style="background-color:#222222;border-left:4px solid #F7931D;padding:28px;">${fld(m,'p',"font-family:'Saira Condensed',Arial Narrow,sans-serif;font-weight:700;font-size:11px;color:#FFFFFF;letter-spacing:0.2em;text-transform:uppercase;margin:0 0 14px;",P+'.label',b.label,'Pour aller plus loin',{plain:true})}${fld(m,'p',"font-family:'Roboto Slab',Georgia,serif;font-weight:300;font-size:15px;color:#FFFFFF;margin:0 0 14px;",P+'.intro',b.intro,'Phrase d\'introduction (facultatif)',{plain:true,opt:true,ctx:{dark:true}})}<table border="0" cellpadding="0" cellspacing="0" role="presentation" width="100%"><tbody>${rows}</tbody></table></td></tr>`;
  }
  const row=(num,href,inner)=>`<tr><td style="font-family:'Roboto Slab',Georgia,serif;font-weight:300;font-size:14px;color:#444444;padding:5px 0;border-bottom:1px solid #E0E0E0;"><span style="font-family:'Saira Condensed',sans-serif;font-weight:700;color:#F7931D;font-size:13px;margin-right:8px;">${num}</span><a href="${href}" style="color:#222222;text-decoration:none;">${inner}</a></td></tr>`;
- let rows=arts.map(([x,k])=>row(pad2n(N.num[k]),'#actu'+N.num[k],court(x,'blocks.'+k,x.titre))).join('');
+ let rows=arts.map(([x,k])=>row(N.num[k]?pad2n(N.num[k]):'•','#'+anchorOf(N,k),court(x,'blocks.'+k,x.titre))).join('');
  if(pz){const [x,k]=pz;rows+=row(pad2n(N.pn),'#pauseia','Actualités Pause IA');
   rows+=x.actus.map((a,j)=>`<tr><td style="font-family:'Roboto Slab',Georgia,serif;font-weight:300;font-size:13px;color:#666666;padding:3px 0 3px 24px;"><span style="font-family:'Saira Condensed',sans-serif;font-weight:700;color:#F7931D;font-size:12px;opacity:0.75;margin-right:8px;">•</span><a href="#pauseia-${j+1}" style="color:#222222;text-decoration:none;">${court(a,`blocks.${k}.actus.${j}`,a.titre)}</a></td></tr>`).join('')}
  return `<tr><td class="toc-pad" style="background-color:#FFFFFF;border-left:4px solid #F7931D;padding:24px 28px;">${fld(m,'p',ST.saira,P+'.label',b.label,'Au sommaire ce mois-ci',{plain:true})}<table border="0" cellpadding="0" cellspacing="0" role="presentation" width="100%"><tbody>${rows}</tbody></table></td></tr>`;
@@ -94,7 +111,7 @@ function bleedImages(row){
  const [t,r,b,l]=p.length===1?[p[0],p[0],p[0],p[0]]:p.length===2?[p[0],p[1],p[0],p[1]]:p.length===3?[p[0],p[1],p[2],p[1]]:p;
  const parts=inner.split(/\u0001([^\u0001]*)\u0001/);let out='';
  parts.forEach((seg,k)=>{
-  if(k%2){out+=`<tr><td style="padding:0;"><img src="${seg}" alt="" style="width:100%;height:auto;display:block;" width="620" /></td></tr>`;return}
+  if(k%2){out+=seg;return}
   if(!seg.trim())return;
   const first=k===0,last=k===parts.length-1,pad=`padding:${first?t:'24px'} ${r} ${last?b:'24px'} ${l};`;
   let at=pm?attrs.replace(pm[0],pad):attrs.replace('style="',`style="${pad}`);if(!first)at=at.replace(/\sid="[^"]*"/,'');
@@ -102,7 +119,7 @@ function bleedImages(row){
  });
  return out;
 }
-function sepBefore(nl,i){const b=nl.blocks[i],p=nl.blocks[i-1];if(!p)return'';if(b.t==='article'&&p.t==='sommaire')return SEP_O;if(b.t==='article'&&p.t==='article')return SEP_G;if(b.t==='pauseia'&&p.t==='article')return SEP_G;return''}
+function sepBefore(nl,i){const b=nl.blocks[i],p=nl.blocks[i-1];if(!p)return'';if(b.titre===null||b.fond==='sombre'||p.fond==='sombre')return'';if(b.t==='article'&&p.t==='sommaire')return SEP_O;if(b.t==='article'&&p.t==='article')return SEP_G;if(b.t==='pauseia'&&p.t==='article')return SEP_G;return''}
 function headRows(m,nl,ph){
  const dark=nl.tpl==='actu',logo=ph?PH_LOGO(dark?'#FFFFFF':'#BBBBBB'):dark?URL_LOGO_W:URL_LOGO_T;
  return `<tr><td align="center" style="background-color:${dark?'#222222':'#FFFFFF'};padding:${dark?'20px 32px':'24px 32px'};${dark?'':'border-bottom:1px solid #EEEEEE;'}"><table border="0" cellpadding="0" cellspacing="0" role="presentation"><tbody><tr><td style="padding-right:14px;" valign="middle"><a href="https://pauseia.fr" style="text-decoration:none;"><img alt="PauseIA" height="48" src="${logo}" style="display:block;width:48px;height:48px;" width="48" /></a></td><td valign="middle"><a href="https://pauseia.fr" style="text-decoration:none;"><span style="font-family:'Montserrat',Arial,sans-serif;font-weight:900;font-size:28px;letter-spacing:0.04em;line-height:1;color:${dark?'#FFFFFF':'#222222'};">PAUSE</span><span style="font-family:'Montserrat',Arial,sans-serif;font-weight:900;font-size:28px;letter-spacing:0.04em;line-height:1;color:#F7931D;">IA</span></a></td></tr></tbody></table></td></tr>
@@ -153,17 +170,17 @@ function nlText(nl){if(!nl)return'';const out=[nl.objet,nl.tagline];const walk=o
 function nlChecks(nl){
  const r=[],N=nlNums(nl);
  if(!(nl.objet||'').trim())r.push("Objet du mail à définir");
- nl.blocks.forEach((b,i)=>{const n=pad2n(N.num[i]||0);
+ nl.blocks.forEach((b,i)=>{const L=nlLabel(b,i,N);
   if(b.t==='hero'&&b.titre!==null&&!plainOf(b.titre))r.push('Titre principal vide');
   if(b.t==='article'){
-   if(b.titre!==null&&!plainOf(b.titre))r.push(`Article ${n} : titre vide`);
-   if(itemsEmpty(b.corps))r.push(`Article ${n} : pas de texte`);
+   if(b.titre!==null&&!plainOf(b.titre))r.push(`${L} : titre vide`);
+   if(itemsEmpty(b.corps))r.push(`${L} : pas de texte`);
   }
   if(b.t==='pauseia')b.actus.forEach((a,j)=>{if(a.titre!==null&&!plainOf(a.titre))r.push(`Actu Pause IA ${j+1} : titre vide`)});
-  (b.corps||[]).concat(...(b.actus||[]).map(a=>a.corps||[])).forEach(x=>{if(x.t==='quote'&&!(x.texte||'').trim())r.push(`${nlLabel(b,i,N)} : citation vide`);if(x.t==='btn'&&!(x.texte||'').trim())r.push(`${nlLabel(b,i,N)} : bouton sans libellé`);if(x.t==='btn'&&(x.texte||'').trim()&&!(x.lien||'').trim())r.push(`${nlLabel(b,i,N)} : bouton sans lien`)});
+  (b.corps||[]).concat(...(b.actus||[]).map(a=>a.corps||[])).forEach(x=>{if(x.t==='quote'&&!(x.texte||'').trim())r.push(`${L} : citation vide`);const isB=x.t==='btn'||x.t==='duo';if(isB&&!(x.texte||'').trim())r.push(`${L} : bouton sans libellé`);if(isB&&(x.texte||'').trim()&&!(x.lien||'').trim())r.push(`${L} : bouton sans lien`)});
   if(b.t==='don'&&!plainOf(b.fort))r.push('Appel aux dons : message fort vide');
  });
- let imgs=0,todo=[];const scan=o=>{if(Array.isArray(o))o.forEach(x=>{if(x&&x.t==='img'){imgs++;if(!(x.src||'').trim())todo.push(imgs)}else scan(x)});else if(o&&typeof o==='object')Object.values(o).forEach(scan)};scan(nl.blocks);
+ let imgs=0,todo=[];const scan=o=>{if(Array.isArray(o))o.forEach(x=>{if(x&&(x.t==='img'||x.t==='duo')){imgs++;if(!(x.src||'').trim())todo.push(imgs)}else scan(x)});else if(o&&typeof o==='object')Object.values(o).forEach(scan)};scan(nl.blocks);
  if(todo.length)r.push(`${todo.length>1?'Images':'Image'} ${todo.join(', ')} : après l'envoi sur CiviCRM, remplacer ${todo.map(n=>`[URL_IMAGE_${n}]`).join(', ')} par l'adresse de l'image`);
  if(/—/.test(nlText(nl)))r.push('Tiret cadratin détecté (règle de rédaction)');
  return r;
