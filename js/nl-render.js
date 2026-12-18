@@ -30,35 +30,60 @@ function fld(m,tag,style,path,val,ph,o={}){
  if(m==='out')return (o.opt&&!plainOf(o.plain?esc(val||''):val))?'':`<${tag}${attrs} style="${style}">${inner}</${tag}>`;
  return `<${tag}${attrs} style="${style}" class="nlf${o.plain?' plain':''}${o.br?' br':''}" contenteditable="true" spellcheck="true" data-f="${path}" data-ph="${esc(ph)}"${ctx.dark?' data-dark="1"':''}>${inner}</${tag}>`;
 }
+/* Images : taille en % de la largeur du mail (620 px), position gauche / centre / droite.
+   Une image placée sur le côté, juste avant ou après un bouton, se met sur la même ligne que lui. */
+const imgPct=it=>Math.max(5,Math.min(100,Math.round(+it.taille||100)));
+const imgW=it=>Math.round(620*imgPct(it)/100);
+const sideImg=it=>it&&it.t==='img'&&imgPct(it)<100&&(it.pos==='gauche'||it.pos==='droite');
+function imgPairs(items){const p={},isB=x=>x&&x.t==='btn';
+ items.forEach((it,i)=>{if(!sideImg(it)||p[i]!=null)return;if(isB(items[i+1])&&p[i+1]==null){p[i]=i+1;p[i+1]=i}else if(isB(items[i-1])&&p[i-1]==null){p[i]=i-1;p[i-1]=i}});return p}
+const BTN_S=()=>ST.btnA.replace('padding:14px 32px;','padding:14px 20px;');
+const imgSrc=(it,n)=>esc((it.src||'').trim()||`[URL_IMAGE_${n}]`);
+function imgOut(it,ctx){const n=++IMGN.n,bg=ctx.dark?'#222222':'#FFFFFF';
+ if(imgPct(it)>=100)return `<tr><td style="padding:0;"><img src="${imgSrc(it,n)}" alt="" style="width:100%;height:auto;display:block;" width="620" /></td></tr>`;
+ const W=imgW(it),al=it.pos==='gauche'?'left':it.pos==='droite'?'right':'center';
+ return `<tr><td align="${al}" style="padding:0${al==='center'?'':' 32px'};background-color:${bg};"><img alt="" src="${imgSrc(it,n)}" style="width:${W}px;max-width:100%;height:auto;display:block;${al==='center'?'margin:0 auto;':''}" width="${W}" /></td></tr>`}
+function pairOut(img,bt,ctx){const n=++IMGN.n,bg=ctx.dark?'#222222':'#FFFFFF',W=imgW(img),right=img.pos==='droite',side=right?'right':'left';
+ const btc=`<td align="${side}" style="padding:0;vertical-align:middle;text-align:${side};" valign="middle"><table align="${side}" border="0" cellpadding="0" cellspacing="0" role="presentation"><tbody><tr><td align="center" style="border-radius:3px;background-color:#F7931D;"><a href="${esc(bt.lien||'')}" style="${BTN_S()}">${typo((bt.texte||'').trim())}</a></td></tr></tbody></table></td>`;
+ const imc=`<td style="width:${W}px;padding:${right?'0 0 0 12px':'0 12px 0 0'};vertical-align:middle;" valign="middle" width="${W+12}"><img alt="" src="${imgSrc(img,n)}" style="width:${W}px;height:auto;display:block;" width="${W}" /></td>`;
+ return `<tr><td align="center" style="padding:0 0 0 0;background-color:${bg};"><table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation"><tbody><tr>${right?btc+imc:imc+btc}</tr></tbody></table></td></tr>`}
+/* Éditeur : une image, avec ses réglages (taille, position, adresse) */
+function imgEdit(it,path,k,inRow){const n=++IMGN.n,pct=imgPct(it),W=imgW(it),pos=it.pos||'centre';
+ const pb=(v,l)=>`<button class="bb${pos===v?' on':''}" data-act="nlImgPos" data-z="${path}" data-k="${k}" data-v="${v}">${l}</button>`;
+ const box=pct>=100&&!inRow?'width:calc(100% + 64px);margin:0 -32px;':`width:${W}px;max-width:100%;`+(inRow?'':pos==='gauche'?'margin-right:auto;':pos==='droite'?'margin-left:auto;':'margin:0 auto;');
+ const hint=pct<100&&pos!=='centre'?'Sur le côté : se met sur la ligne du bouton juste avant ou après.':"Taille sous 100 % et Gauche ou Droite : l'image se place à côté d'un bouton voisin.";
+ return `<div class="nl-img" contenteditable="false" data-img="1" data-n="${n}" data-src="${esc(it.src||'')}" data-nom="${esc(it.nom||'')}" data-taille="${pct}" data-pos="${pos}"><div class="nl-imgbox" style="${box}"><b>[Image ${n}]</b>${it.nom?`<i>${esc(it.nom)}</i>`:''}</div>
+ <div class="nl-imgctl"><label>Taille <input type="range" min="5" max="100" step="1" value="${pct}" data-imgk="taille" data-z="${path}" data-k="${k}" aria-label="Taille de l'image"><input type="number" min="5" max="100" step="1" value="${pct}" data-imgk="taille" data-z="${path}" data-k="${k}" aria-label="Taille de l'image en %"> %</label><span class="tbsep"></span>${pb('gauche','Gauche')}${pb('centre','Centre')}${pb('droite','Droite')}<span class="tbsep"></span><button class="bb tbdel" data-act="nlItemDel" data-z="${path}" data-k="${k}">Retirer</button>
+ <input type="text" data-nlimg="${path}.${k}" value="${esc(it.src||'')}" placeholder="Adresse CiviCRM de l'image (facultatif)" aria-label="Adresse de l'image ${n}"><code>${esc((it.src||'').trim()||`[URL_IMAGE_${n}]`)}</code>
+ <span class="tiny muted">${hint}</span></div></div>`}
 function zone(m,path,items,o){
  const ctx=o.ctx||{dark:false},sp=o.p||ST.p,sh=ctx.dark?ST.h3Dark:ST.h3,sl=ctx.dark?ST.liDark:ST.li;
  if(m==='out'){
   let out='',lis=[];const flush=()=>{if(lis.length){out+=`<table border="0" cellpadding="0" cellspacing="0" role="presentation" style="margin:0 0 28px;" width="100%"><tbody>${lis.map(h=>`<tr><td style="${sl}"><span style="color:#F7931D;font-weight:700;margin-right:8px;">›</span>${h}</td></tr>`).join('')}</tbody></table>`;lis=[]}};
-  const vis=(items||[]).filter(it=>it.t==='img'||it.t==='duo'||(it.t==='quote'&&(it.texte||'').trim())||(it.t==='btn'&&(it.texte||'').trim())||plainOf(it.h));
-  vis.forEach((it,vi)=>{if(it.t==='btn'){flush();out+=button('out','',it,vi<vis.length-1);return}if(it.t==='quote'){flush();out+=quoteOut(it);return}
-   /* Images et lignes image + bouton : pleine largeur, hors marges du bloc (voir bleedImages) */
-   if(it.t==='img'){flush();const n=++IMGN.n;out+=`\u0001<tr><td style="padding:0;"><img src="${esc((it.src||'').trim()||`[URL_IMAGE_${n}]`)}" alt="" style="width:100%;height:auto;display:block;" width="620" /></td></tr>\u0001`;return}
-   if(it.t==='duo'){flush();out+=`\u0001${duoOut(it,ctx)}\u0001`;return}
+  const vis=(items||[]).filter(it=>it.t==='img'||(it.t==='quote'&&(it.texte||'').trim())||(it.t==='btn'&&(it.texte||'').trim())||plainOf(it.h));
+  const pr=imgPairs(vis);
+  vis.forEach((it,vi)=>{
+   /* Images et lignes bouton + image : rangées pleine largeur, hors marges du bloc (voir bleedImages) */
+   if(pr[vi]!=null){if(pr[vi]<vi)return;flush();const j=pr[vi],img=it.t==='img'?it:vis[j],bt=it.t==='btn'?it:vis[j];out+=`\u0001${pairOut(img,bt,ctx)}\u0001`;return}
+   if(it.t==='btn'){flush();out+=button('out','',it,vi<vis.length-1);return}if(it.t==='quote'){flush();out+=quoteOut(it);return}
+   if(it.t==='img'){flush();out+=`\u0001${imgOut(it,ctx)}\u0001`;return}
    const h=rich(it.h,ctx,'out');if(it.t==='li'){lis.push(h);return}flush();out+=it.t==='h3'?`<h3 style="${sh}">${h}</h3>`:`<p style="${sp}">${h}</p>`});
   flush();return out;
  }
- const list=(items&&items.length)?items:[{t:'p',h:''}];
- return `<div class="nlz" contenteditable="true" spellcheck="true" data-z="${path}"${ctx.dark?' data-dark="1"':''}>${list.map((it,k)=>{const h=rich(it.h,ctx,'edit')||'<br>';const ph=list.length===1&&!plainOf(it.h)?` data-ph="${esc(o.ph||'Texte…')}"`:'';
-  if(it.t==='duo')return duoEdit(it,path,k,ctx);
-  if(it.t==='img'){const n=++IMGN.n;return `<div class="nl-imgph" contenteditable="false" data-img="1" data-n="${n}" data-src="${esc(it.src||'')}" data-nom="${esc(it.nom||'')}"><b>[Image ${n}]${it.nom?` <i>${esc(it.nom)}</i>`:''}</b><span>Emplacement réservé. Dans le HTML : <code>${esc((it.src||'').trim()||`[URL_IMAGE_${n}]`)}</code></span><input type="text" data-nlimg="${path}.${k}" value="${esc(it.src||'')}" placeholder="Adresse CiviCRM de l'image, si vous l'avez déjà (facultatif)" aria-label="Adresse de l'image ${n}"><button class="btn ghost sm" data-act="nlItemDel" data-z="${path}" data-k="${k}">Retirer</button></div>`}
-  if(it.t==='btn')return `<div class="nl-btn" contenteditable="false" data-btn="1"><table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation" style="margin:8px auto 0;"><tbody><tr><td align="center" style="border-radius:3px;background-color:#F7931D;"><span class="nlq" contenteditable="true" data-qk="texte" data-ph="Libellé du bouton" style="${ST.btnA}">${esc(it.texte||'')}</span></td></tr></tbody></table><div class="nl-ui"><input type="text" data-nlbl="1" value="${esc(it.lien||'')}" placeholder="Lien du bouton (https://…)" aria-label="Lien du bouton"><button class="btn ghost sm" data-act="nlItemDel" data-z="${path}" data-k="${k}">Retirer le bouton</button></div></div>`;
+ const list=(items&&items.length)?items:[{t:'p',h:''}],pr=imgPairs(list);
+ const one=(it,k,inRow)=>{const h=rich(it.h,ctx,'edit')||'<br>';const ph=list.length===1&&!plainOf(it.h)?` data-ph="${esc(o.ph||'Texte…')}"`:'';
+  if(it.t==='img')return imgEdit(it,path,k,inRow);
+  if(it.t==='btn')return `<div class="nl-btn" contenteditable="false" data-btn="1"><table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation" style="margin:8px auto 0;"><tbody><tr><td align="center" style="border-radius:3px;background-color:#F7931D;"><span class="nlq" contenteditable="true" data-qk="texte" data-ph="Libellé du bouton" style="${inRow?BTN_S():ST.btnA}">${esc(it.texte||'')}</span></td></tr></tbody></table><div class="nl-ui"><input type="text" data-nlbl="1" value="${esc(it.lien||'')}" placeholder="Lien du bouton (https://…)" aria-label="Lien du bouton"><button class="btn ghost sm" data-act="nlItemDel" data-z="${path}" data-k="${k}">Retirer le bouton</button></div></div>`;
   if(it.t==='quote')return `<div class="nl-q" contenteditable="false" data-quote="1"><table border="0" cellpadding="0" cellspacing="0" role="presentation" style="margin:28px 0 8px;" width="100%"><tbody><tr><td style="border-left:4px solid #F7931D;background-color:#FFF8F2;padding:20px 24px;"><p style="${QP.replace('font-style:italic;','margin:0 0 8px;font-style:italic;')}">«&nbsp;<span class="nlq" contenteditable="true" data-qk="texte" data-ph="Citation exacte, sans reformulation">${esc(it.texte||'')}</span>&nbsp;»</p><p class="nlq" contenteditable="true" data-qk="auteur" data-ph="Prénom Nom, titre, organisation ou date" style="${QA}">${esc(it.auteur||'')}</p></td></tr></tbody></table><div class="nl-ui"><button class="btn ghost sm" data-act="nlItemDel" data-z="${path}" data-k="${k}">Retirer la citation</button></div></div>`;
-  return it.t==='h3'?`<h3 style="${sh}"${ph}>${h}</h3>`:it.t==='li'?`<p class="nl-li" style="${sl}"${ph}>${h}</p>`:`<p style="${sp}"${ph}>${h}</p>`}).join('')}</div>`;
+  return it.t==='h3'?`<h3 style="${sh}"${ph}>${h}</h3>`:it.t==='li'?`<p class="nl-li" style="${sl}"${ph}>${h}</p>`:`<p style="${sp}"${ph}>${h}</p>`};
+ let html='';
+ list.forEach((it,k)=>{const j=pr[k];if(j==null){html+=one(it,k,false);return}if(j<k)return;
+  const img=it.t==='img'?it:list[j],rev=(it.t==='img')===(img.pos==='droite');
+  html+=`<div class="nl-row${ctx.dark?' dark':''}${rev?' rev':''}" contenteditable="false">${one(it,k,true)}${one(list[j],j,true)}</div>`});
+ return `<div class="nlz" contenteditable="true" spellcheck="true" data-z="${path}"${ctx.dark?' data-dark="1"':''}>${html}</div>`;
 }
-/* Image et bouton sur une même ligne (50 / 50), pleine largeur, fond du bloc */
-const BTN_TD='<table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation"><tbody><tr><td align="center" style="border-radius:3px;background-color:#F7931D;">';
-function duoOut(it,ctx){const n=++IMGN.n,bg=ctx.dark?'#222222':'#FFFFFF',src=esc((it.src||'').trim()||`[URL_IMAGE_${n}]`);
- const bt=(it.texte||'').trim()?`${BTN_TD}<a href="${esc(it.lien||'')}" style="${ST.btnA.replace('padding:14px 32px;','padding:14px 20px;line-height:1.4;')}">${typo(it.texte.trim())}</a></td></tr></tbody></table>`:'';
- return `<tr><td style="padding:0;background-color:${bg};"><table border="0" cellpadding="0" cellspacing="0" role="presentation" width="100%"><tbody><tr><td style="width:50%;padding:0;vertical-align:middle;" valign="middle" width="50%"><img alt="" src="${src}" style="width:100%;max-width:310px;height:auto;display:block;" width="310" /></td><td align="center" style="width:50%;padding:0 16px;vertical-align:middle;text-align:center;" valign="middle" width="50%">${bt}</td></tr></tbody></table></td></tr>`}
-function duoEdit(it,path,k,ctx){const n=++IMGN.n;
- return `<div class="nl-duo${ctx.dark?' dark':''}" contenteditable="false" data-duo="1" data-nom="${esc(it.nom||'')}"><div class="nl-duo-img"><b>[Image ${n}]${it.nom?` <i>${esc(it.nom)}</i>`:''}</b><code data-n="${n}">${esc((it.src||'').trim()||`[URL_IMAGE_${n}]`)}</code><input type="text" data-k="src" data-nlbl="1" value="${esc(it.src||'')}" placeholder="Adresse CiviCRM de l'image (facultatif)" aria-label="Adresse de l'image ${n}"></div>
- <div class="nl-duo-btn">${BTN_TD}<span class="nlq" contenteditable="true" data-qk="texte" data-ph="Libellé du bouton" style="${ST.btnA.replace('padding:14px 32px;','padding:14px 20px;line-height:1.4;')}">${esc(it.texte||'')}</span></td></tr></tbody></table><input type="text" data-k="lien" data-nlbl="1" value="${esc(it.lien||'')}" placeholder="Lien du bouton (https://…)" aria-label="Lien du bouton"></div>
- <button class="btn ghost sm nl-duo-del" data-act="nlItemDel" data-z="${path}" data-k="${k}">Retirer</button></div>`}
+/* Éléments d'une zone dans l'ordre du modèle (les rangées bouton + image comptent pour deux) */
+const zoneItems=z=>[...z.children].flatMap(c=>c.classList.contains('nl-row')?[...c.children]:c.classList.contains('nl-ui')?[]:[c]);
 function button(m,path,bt,spaced){
  if(!bt)return'';
  if(m==='out'){if(!plainOf(esc(bt.texte||'')))return'';return `<table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation"><tbody><tr><td align="center" style="border-radius:3px;background-color:#F7931D;"><a href="${esc(bt.lien||'')}" style="${ST.btnA}">${typo(bt.texte)}</a></td></tr></tbody></table>${spaced?'<table border="0" cellpadding="0" cellspacing="0" role="presentation" width="100%"><tbody><tr><td height="28" style="font-size:0;line-height:0;">&nbsp;</td></tr></tbody></table>':''}`}
@@ -169,7 +194,6 @@ ${rows}
 function nlText(nl){if(!nl)return'';const out=[nl.objet,nl.tagline];const walk=o=>{if(!o||typeof o!=='object')return;Object.entries(o).forEach(([k,v])=>{if(typeof v==='string'&&!['t','fond','style','src','lien','tpl'].includes(k))out.push(plainOf(v));else walk(v)})};walk(nl.blocks);return out.join(' ')}
 function nlChecks(nl){
  const r=[],N=nlNums(nl);
- if(!(nl.objet||'').trim())r.push("Objet du mail à définir");
  nl.blocks.forEach((b,i)=>{const L=nlLabel(b,i,N);
   if(b.t==='hero'&&b.titre!==null&&!plainOf(b.titre))r.push('Titre principal vide');
   if(b.t==='article'){
@@ -177,10 +201,10 @@ function nlChecks(nl){
    if(itemsEmpty(b.corps))r.push(`${L} : pas de texte`);
   }
   if(b.t==='pauseia')b.actus.forEach((a,j)=>{if(a.titre!==null&&!plainOf(a.titre))r.push(`Actu Pause IA ${j+1} : titre vide`)});
-  (b.corps||[]).concat(...(b.actus||[]).map(a=>a.corps||[])).forEach(x=>{if(x.t==='quote'&&!(x.texte||'').trim())r.push(`${L} : citation vide`);const isB=x.t==='btn'||x.t==='duo';if(isB&&!(x.texte||'').trim())r.push(`${L} : bouton sans libellé`);if(isB&&(x.texte||'').trim()&&!(x.lien||'').trim())r.push(`${L} : bouton sans lien`)});
+  (b.corps||[]).concat(...(b.actus||[]).map(a=>a.corps||[])).forEach(x=>{if(x.t==='quote'&&!(x.texte||'').trim())r.push(`${L} : citation vide`);const isB=x.t==='btn';if(isB&&!(x.texte||'').trim())r.push(`${L} : bouton sans libellé`);if(isB&&(x.texte||'').trim()&&!(x.lien||'').trim())r.push(`${L} : bouton sans lien`)});
   if(b.t==='don'&&!plainOf(b.fort))r.push('Appel aux dons : message fort vide');
  });
- let imgs=0,todo=[];const scan=o=>{if(Array.isArray(o))o.forEach(x=>{if(x&&(x.t==='img'||x.t==='duo')){imgs++;if(!(x.src||'').trim())todo.push(imgs)}else scan(x)});else if(o&&typeof o==='object')Object.values(o).forEach(scan)};scan(nl.blocks);
+ let imgs=0,todo=[];const scan=o=>{if(Array.isArray(o))o.forEach(x=>{if(x&&x.t==='img'){imgs++;if(!(x.src||'').trim())todo.push(imgs)}else scan(x)});else if(o&&typeof o==='object')Object.values(o).forEach(scan)};scan(nl.blocks);
  if(todo.length)r.push(`${todo.length>1?'Images':'Image'} ${todo.join(', ')} : après l'envoi sur CiviCRM, remplacer ${todo.map(n=>`[URL_IMAGE_${n}]`).join(', ')} par l'adresse de l'image`);
  if(/—/.test(nlText(nl)))r.push('Tiret cadratin détecté (règle de rédaction)');
  return r;

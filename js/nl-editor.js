@@ -7,8 +7,8 @@ function nlLabel(b,i,N){return b.t==='article'?(N.num[i]?`Article ${pad2n(N.num[
 function zoneOf(b,i){if(TITLED.includes(b.t))return `blocks.${i}.corps`;if(b.t==='pauseia'&&b.actus.length)return `blocks.${i}.actus.${b.actus.length-1}.corps`;return null}
 function plusHtml(b,i){
  const z=zoneOf(b,i),opts=[];
- if(z)opts.push(['p','Paragraphe'],['h3','Sous-titre'],['quote','Citation'],['btn','Bouton'],['img','Image'],['duo','Image + bouton']);
- if(b.titre===null)opts.unshift(['titre','Titre']);
+ if(z)opts.push(['p','Paragraphe'],['h3','Sous-titre'],['quote','Citation'],['btn','Bouton'],['img','Image'],['duo','Image + bouton (même ligne)']);
+ if(b.titre===null)opts.unshift(['titre',"Titre de l'article"]);
  if(b.t==='pauseia'){if(b.actus.some(a=>a.titre===null))opts.unshift(['atitre',"Titre d'actu"]);opts.push(['actu','Actu Pause IA'])}
  if(!opts.length)return'';
  return `<div class="nl-plusw${NLV.plus===i?' open':''}"><button class="nl-plus" data-act="nlPlus" data-i="${i}" title="Ajouter un encart" aria-label="Ajouter un encart">+</button>${NLV.plus===i?`<div class="fmlist">${opts.map(([k,l])=>`<button data-act="nlPlusAdd" data-i="${i}" data-v="${k}">${l}</button>`).join('')}</div>`:''}</div>`;
@@ -50,7 +50,7 @@ function renderChecks(){const d=curDoc(),c=$('#nlchk');if(!c||!d)return;const l=
  c.innerHTML=l.length?`<details><summary><span class="pill warn">${l.length} point${l.length>1?'s':''} à vérifier</span></summary><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:'<span class="pill ok">Prête pour CiviCRM</span>';
 }
 let chkT;const checksSoon=()=>{clearTimeout(chkT);chkT=setTimeout(renderChecks,300)};
-function nlFocus({path,k,off}){const el=document.querySelector(`[data-z="${path}"]`)||document.querySelector(`[data-f="${path}"]`);if(!el)return;const tgt=el.dataset.z?el.children[k||0]:el;if(tgt)setCaret(tgt,off??0)}
+function nlFocus({path,k,off}){const el=document.querySelector(`[data-z="${path}"]`)||document.querySelector(`[data-f="${path}"]`);if(!el)return;const tgt=el.dataset.z?zoneItems(el)[k||0]:el;if(tgt)setCaret(tgt,off??0)}
 function pasteHtml(){return `<div class="nl-pastebox" id="nlpaste"><div class="row"><b>Coller la newsletter depuis Notion</b><span class="grow"></span><button class="icbtn" data-act="nlPasteClose" title="Fermer" aria-label="Fermer">✕</button></div>
  <p class="tiny muted">Collez le corps de la newsletter, sans le titre principal. <b>Titre 1</b> → titre de bloc · <b>Titre 2</b> → sous-titre · <code>Bouton : [texte](lien)</code> → bouton · <code>Image : description</code> → emplacement d'image (suivie d'une ligne Bouton : image et bouton côte à côte). Gras, italique et liens sont gardés.</p>
  <div class="nl-pastearea" id="nlpastearea" contenteditable="true" data-ph="Collez ici (Ctrl+V)…"></div>
@@ -61,7 +61,6 @@ function vNl(d){
    <span class="tpill nl">Newsletter</span>
    <label class="row" style="gap:6px">Modèle <select data-chg="nltpl">${NLTPL.map(([k,l])=>`<option value="${k}" ${d.nl.tpl===k?'selected':''}>${l}</option>`).join('')}</select></label>
   </div>
-  <label class="f" style="max-width:720px;margin-bottom:14px"><span class="lab">Objet du mail<span class="hint">à reporter dans CiviCRM à l'envoi, n'apparaît pas dans la newsletter</span></span><input type="text" data-nlin="objet" value="${esc(d.nl.objet||'')}" placeholder="Objet visible dans la boîte de réception"></label>
   <div class="nlbar">
    <div class="seg" role="group" aria-label="Aperçu"><button class="${NLV.mobile?'':'on'}" data-act="nlView" data-v="0">Ordinateur</button><button class="${NLV.mobile?'on':''}" data-act="nlView" data-v="1">Mobile</button></div>
    <div id="nlchk" class="nlchk"></div><span class="grow"></span>
@@ -81,7 +80,7 @@ function tbHtml(){
  if(TB.link)return `<input type="text" id="tblink" placeholder="https://… (vide : retirer le lien)" aria-label="Adresse du lien" style="width:100%;padding:4px 8px;font-size:13px"><button class="bb" data-tb="linkok">OK</button><button class="bb" data-tb="linkno">Annuler</button>`;
  return `<button class="bb" data-tb="bold" title="Gras (Ctrl+B)"><b>G</b></button><button class="bb" data-tb="italic" title="Italique (Ctrl+I)"><i>I</i></button><button class="bb" data-tb="link" title="Ajouter, modifier ou retirer un lien">Lien</button>
  <span class="tbsep"></span>${NLCL.map(([k,l])=>`<button class="sw" style="background:${NLC[k]};width:20px;height:20px" data-tb="c-${k}" title="${l}" aria-label="Couleur ${l}"></button>`).join('')}
- ${z?`<span class="tbbr"></span><button class="bb" data-tb="t-p">Texte</button><button class="bb" data-tb="t-h3">Sous-titre</button><button class="bb" data-tb="t-li">Puce</button><span class="tbbr"></span><button class="bb" data-tb="img" title="Réserver l'emplacement d'une image sous ce paragraphe">+ Image</button>${split?'<button class="bb" data-tb="split" title="Couper le bloc : ce paragraphe et la suite passent dans un nouveau bloc">Scinder ici</button>':''}`:''}
+ ${z?`<span class="tbbr"></span>${split?'<button class="bb" data-tb="t-titre" title="Ce paragraphe devient le titre d\'un nouvel article (le bloc est coupé ici)">Titre</button>':''}<button class="bb" data-tb="t-p">Texte</button><button class="bb" data-tb="t-h3">Sous-titre</button><button class="bb" data-tb="t-li">Puce</button><span class="tbbr"></span><button class="bb" data-tb="img" title="Réserver l'emplacement d'une image sous ce paragraphe">+ Image</button>${split?'<button class="bb" data-tb="split" title="Couper le bloc : ce paragraphe et la suite passent dans un nouveau bloc">Scinder ici</button>':''}`:''}
  <span class="tbbr"></span><button class="bb tbdel" data-tb="del" title="${z?'Supprimer cet encart':'Supprimer ce titre'}">Supprimer</button>`;
 }
 function tbShow(el){TB.el=el;TB.link=false;const t=$('#nltb');if(!t)return;t.innerHTML=tbHtml();t.hidden=false;tbPos()}
@@ -103,7 +102,8 @@ function nlInput(f){
  touchDoc(d);checksSoon();
 }
 /* Indice de l'encart qui contient le curseur dans une zone */
-function itemIdx(el){const s=getSelection();let n=s.anchorNode;while(n&&n.parentNode!==el)n=n.parentNode;const kids=[...el.childNodes].filter(c=>c.nodeType===1);return n?kids.indexOf(n):-1}
+function itemIdx(el){const s=getSelection();let n=s.anchorNode;while(n&&n.parentNode!==el&&!(n.parentNode&&n.parentNode.classList&&n.parentNode.classList.contains('nl-row')))n=n.parentNode;return n?zoneItems(el).indexOf(n):-1}
+const newImg=(o={})=>Object.assign({t:'img',src:'',nom:'',taille:100,pos:'centre'},o);
 function tbAct(k){
  const el=TB.el;if(!el)return;const d=curDoc(),nl=d.nl;
  if(k==='bold')document.execCommand('bold');
@@ -122,13 +122,14 @@ function tbAct(k){
   if(k==='linkok'){if(url)document.execCommand('createLink',false,/^(https?:|mailto:|#|\{)/.test(url)?url:'https://'+url);else if(TB.a&&TB.a.isConnected)TB.a.replaceWith(...TB.a.childNodes);else document.execCommand('unlink')}TB.a=null;
   $('#nltb').innerHTML=tbHtml();tbPos()}
  else if(k==='img'&&el.dataset.z){
-  nlInput(el);const kids=[...el.childNodes].filter(c=>c.nodeType===1);let idx=itemIdx(el);if(idx<0)idx=kids.length-1;
-  const items=getP(nl,el.dataset.z);items.splice(idx+1,0,{t:'img',src:'',nom:''});if(idx+1===items.length-1)items.push({t:'p',h:''});touchDoc(d);renderNl({path:el.dataset.z,k:idx+2,off:0});return;
+  nlInput(el);let idx=itemIdx(el);if(idx<0)idx=zoneItems(el).length-1;
+  const items=getP(nl,el.dataset.z);items.splice(idx+1,0,newImg());if(idx+1===items.length-1)items.push({t:'p',h:''});touchDoc(d);renderNl({path:el.dataset.z,k:idx+2,off:0});return;
  }
  else if(k==='split'&&el.dataset.z){nlInput(el);splitAt(el.dataset.z,itemIdx(el));return}
+ else if(k==='t-titre'&&el.dataset.z){nlInput(el);titleAt(el.dataset.z,itemIdx(el));return}
  else if(k.startsWith('t-')&&el.dataset.z){
-  nlInput(el);const s=getSelection();let n=s.anchorNode;while(n&&n.parentNode!==el)n=n.parentNode;if(!n)return;const idx=[...el.childNodes].filter(c=>c.nodeType===1&&!c.classList.contains('nl-ui')).indexOf(n);const off=caretOff(n);
-  const items=getP(nl,el.dataset.z);if(!items[idx])return;items[idx].t=k.slice(2);touchDoc(d);renderNl({path:el.dataset.z,k:idx,off});return;
+  nlInput(el);const idx=itemIdx(el),n=zoneItems(el)[idx];if(!n)return;const off=caretOff(n);
+  const items=getP(nl,el.dataset.z);if(!items[idx]||!['p','h3','li'].includes(items[idx].t))return;items[idx].t=k.slice(2);touchDoc(d);renderNl({path:el.dataset.z,k:idx,off});return;
  }
  nlInput(el);tbPos();
 }
@@ -140,6 +141,18 @@ function splitAt(z,k){
  nl.blocks.splice(i+1,0,nb);tbHide();touchDoc(d);renderNl();
  toast('Bloc scindé.',()=>{nl.blocks.splice(i+1,1);b.corps=items.concat(nb.corps);touchDoc(d);renderNl()});
 }
+
+/* « Titre » : le paragraphe k devient le titre d'un article. En tête d'un bloc sans titre, il prend la place du titre ;
+   sinon le bloc est coupé et la suite forme un nouvel article sous ce titre. */
+function titleAt(z,k){
+ const d=curDoc(),nl=d.nl,i=+z.split('.')[1],b=nl.blocks[i],items=b.corps||[],it=items[k];
+ if(!it||!['p','h3','li'].includes(it.t)||!plainOf(it.h)){toast("Placez le curseur sur le paragraphe qui doit devenir le titre.");return}
+ if(k===0&&b.titre===null){b.titre=it.h;items.splice(0,1)}
+ else{const nb=Object.assign(nlBlock(b.t==='intro'?'article':b.t),{titre:it.h,court:'',nonum:!!b.nonum,fond:b.fond||'clair',corps:items.splice(k+1)});items.splice(k,1);nl.blocks.splice(i+1,0,nb)}
+ tbHide();touchDoc(d);renderNl();
+}
+document.addEventListener('input',e=>{const f=e.target;if(f.dataset?.imgk!=='taille'||f.type!=='range')return;const box=f.closest('.nl-img'),v=Math.round(+f.value);const n=box.querySelector('input[type=number][data-imgk]');if(n)n.value=v;const b=box.querySelector('.nl-imgbox');if(b){const p=box.dataset.pos,row=!!box.closest('.nl-row');b.style.width=v>=100&&!row?'calc(100% + 64px)':Math.round(620*v/100)+'px';b.style.margin=v>=100&&!row?'0 -32px':row?'0':p==='gauche'?'0 auto 0 0':p==='droite'?'0 0 0 auto':'0 auto'}});
+document.addEventListener('change',e=>{const f=e.target;if(f.dataset?.imgk!=='taille')return;const d=curDoc(),it=getP(d.nl,f.dataset.z)[+f.dataset.k];if(!it)return;it.taille=Math.max(5,Math.min(100,Math.round(+f.value||100)));touchDoc(d);renderNl()});
 
 /* Événements propres à l'éditeur */
 document.addEventListener('focusin',e=>{const f=e.target;if(!f.closest?.('.nl-mail'))return;if((f.dataset.f&&!f.classList.contains('plain'))||f.dataset.z)tbShow(f);else tbHide()});
@@ -183,7 +196,7 @@ document.addEventListener('pointerdown',e=>{const t=e.target;
 /* Glisser-déposer des encarts et des titres de bloc */
 let NLH=null,NLDR=null;
 function nlhEl(){let h=$('#nlh');if(!h){h=document.createElement('div');h.id='nlh';h.className='nlh';h.title='Glisser pour déplacer';h.setAttribute('aria-hidden','true');h.textContent='⋮⋮';document.body.appendChild(h);const l=document.createElement('div');l.id='nlline';l.className='nlline';document.body.appendChild(l)}return h}
-function nlItemAt(t){const it=t.closest?.('.nl-mail .nlz > *');return it&&it.parentNode.classList.contains('nlz')?it:null}
+function nlItemAt(t){const row=t.closest?.('.nl-mail .nl-row > *');if(row)return row;const it=t.closest?.('.nl-mail .nlz > *');return it&&it.parentNode.classList.contains('nlz')&&!it.classList.contains('nl-row')?it:null}
 /* Titre de bloc (article, introduction, appel à l'action) sous le pointeur */
 function nlTitleAt(t){const f=t.closest?.('.nl-mail [data-f$=".titre"]');if(!f)return null;const m=f.dataset.f.match(/^blocks\.(\d+)\.titre$/);if(!m)return null;
  const b=curDoc().nl.blocks[+m[1]];return b&&TITLED.includes(b.t)?{i:+m[1],el:f.closest('h2')||f}:null}
@@ -191,7 +204,7 @@ document.addEventListener('mousemove',e=>{
  if(NLDR||!$('.nl-mail'))return;const h=nlhEl();
  if(e.target.closest?.('#nlh'))return;
  const it=nlItemAt(e.target),ti=!it&&nlTitleAt(e.target);
- if(it||ti){const el=it||ti.el,r=el.getBoundingClientRect();NLH=it?{z:it.parentNode.dataset.z,k:[...it.parentNode.children].indexOf(it),r}:{title:ti.i,r};h.title=it?'Glisser pour déplacer':'Glisser le titre à l\'endroit où la section doit commencer';h.style.left=(r.left+scrollX-26)+'px';h.style.top=(r.top+scrollY+Math.min(6,r.height/2-9))+'px';h.classList.add('on');return}
+ if(it||ti){const el=it||ti.el,r=el.getBoundingClientRect();NLH=it?{z:it.closest('.nlz').dataset.z,k:zoneItems(it.closest('.nlz')).indexOf(it),r}:{title:ti.i,r};h.title=it?'Glisser pour déplacer':'Glisser le titre à l\'endroit où la section doit commencer';h.style.left=(r.left+scrollX-26)+'px';h.style.top=(r.top+scrollY+Math.min(6,r.height/2-9))+'px';h.classList.add('on');return}
  if(NLH){const r=NLH.r;if(e.clientX>=r.left-40&&e.clientX<=r.right&&e.clientY>=r.top-4&&e.clientY<=r.bottom+4)return}
  h.classList.remove('on');NLH=null;
 });
@@ -200,7 +213,7 @@ document.addEventListener('pointerdown',e=>{
  nlSyncAll();
  NLDR={src:NLH.title!=null?{title:NLH.title}:{z:NLH.z,k:NLH.k},tgt:null};document.body.classList.add('nl-dragging');
  const tick=()=>{if(!NLDR)return;const y=NLDR.y??innerHeight/2,edge=70;const v=y<edge?-(edge-y)/3:y>innerHeight-edge?(y-innerHeight+edge)/3:0;if(v){scrollBy(0,v);if(NLDR.x!=null)nlDragAt(NLDR.x,NLDR.y)}requestAnimationFrame(tick)};requestAnimationFrame(tick);
- const src=NLH.title!=null?nlTitleAt(document.querySelector(`[data-f="blocks.${NLH.title}.titre"]`))?.el:document.querySelector(`.nlz[data-z="${NLH.z}"]`)?.children[NLH.k];if(src)src.classList.add('nl-src');
+ const src=NLH.title!=null?nlTitleAt(document.querySelector(`[data-f="blocks.${NLH.title}.titre"]`))?.el:(z=>z&&zoneItems(z)[NLH.k])(document.querySelector(`.nlz[data-z="${NLH.z}"]`));if(src)src.classList.add('nl-src');
 });
 document.addEventListener('pointermove',e=>{if(!NLDR)return;NLDR.x=e.clientX;NLDR.y=e.clientY;nlDragAt(e.clientX,e.clientY)});
 function nlDragAt(cx,cy){
@@ -208,7 +221,7 @@ function nlDragAt(cx,cy){
  const el=document.elementFromPoint(cx,cy);let z=el&&el.closest?.('.nl-mail .nlz');
  if(z&&NLDR.src.title!=null&&!/^blocks\.\d+\.corps$/.test(z.dataset.z))z=null;
  if(!z){line.classList.remove('on');NLDR.tgt=null;return}
- const kids=[...z.children],items=getP(curDoc().nl,z.dataset.z)||[];let idx=kids.findIndex(c=>{const r=c.getBoundingClientRect();return cy<r.top+r.height/2});if(idx<0)idx=kids.length;
+ const kids=zoneItems(z),items=getP(curDoc().nl,z.dataset.z)||[];let idx=kids.findIndex(c=>{const r=c.getBoundingClientRect();return cy<r.top+r.height/2});if(idx<0)idx=kids.length;
  if(!items.length)idx=0;
  const zr=z.getBoundingClientRect(),y=idx<kids.length?kids[idx].getBoundingClientRect().top-4:kids[kids.length-1].getBoundingClientRect().bottom+2;
  Object.assign(line.style,{left:(zr.left+scrollX)+'px',width:zr.width+'px',top:(y+scrollY)+'px'});line.classList.add('on');NLDR.tgt={z:z.dataset.z,idx};
@@ -249,10 +262,11 @@ Object.assign(ACT,{
   if(k==='titre'){x.titre='';touchDoc(d);renderNl({path:`blocks.${i}.titre`});return}
   if(k==='atitre'){const j=x.actus.findIndex(a=>a.titre===null);x.actus[j].titre='';touchDoc(d);renderNl({path:`blocks.${i}.actus.${j}.titre`});return}
   const isle=['quote','btn','duo','img'].includes(k);
-  items.push(k==='quote'?{t:'quote',texte:'',auteur:''}:k==='btn'?{t:'btn',texte:'',lien:''}:k==='duo'?{t:'duo',src:'',nom:'',texte:'',lien:''}:k==='img'?{t:'img',src:'',nom:''}:{t:k,h:''});touchDoc(d);renderNl(isle?null:{path:z,k:items.length-1,off:0});
-  if(isle)setTimeout(()=>{const el=document.querySelectorAll(`[data-z="${z}"] > *`)[items.length-1];el?.querySelector('[data-qk=texte]')?.focus({preventScroll:true})})},
+  if(k==='duo')items.push(newImg({taille:50,pos:'gauche'}),{t:'btn',texte:'',lien:''});else items.push(k==='quote'?{t:'quote',texte:'',auteur:''}:k==='btn'?{t:'btn',texte:'',lien:''}:k==='img'?newImg():{t:k,h:''});touchDoc(d);renderNl(isle?null:{path:z,k:items.length-1,off:0});
+  if(isle)setTimeout(()=>{const zz=document.querySelector(`[data-z="${z}"]`),el=zz&&zoneItems(zz)[items.length-1];el?.querySelector('[data-qk=texte]')?.focus({preventScroll:true})})},
  nlAdd(b){const nl=nlOf();NLV.add=false;const nb=nlBlock(b.dataset.v);if(nb.t==='sommaire'&&nl.tpl!=='actu'){nb.style='sombre';nb.label='Pour aller plus loin'}nl.blocks.push(nb);touchDoc(curDoc());renderNl()},
  nlSet(b){const nl=nlOf(),x=nl.blocks[+b.dataset.i];x[b.dataset.k]=b.dataset.v;if(x.t==='sommaire'&&b.dataset.k==='style'&&['Au sommaire ce mois-ci','Pour aller plus loin',''].includes(x.label))x.label=b.dataset.v==='sombre'?'Pour aller plus loin':'Au sommaire ce mois-ci';touchDoc(curDoc());renderNl()},
+ nlImgPos(b){const d=curDoc(),it=getP(d.nl,b.dataset.z)[+b.dataset.k];if(!it)return;it.pos=b.dataset.v;touchDoc(d);renderNl()},
  nlTogNum(b){const nl=nlOf(),x=nl.blocks[+b.dataset.i];x.nonum=!x.nonum;touchDoc(curDoc());renderNl()},
  nlAddActu(b){const nl=nlOf();nl.blocks[+b.dataset.i].actus.push({titre:'',court:'',corps:[]});touchDoc(curDoc());renderNl()},
  nlDelActu(b){const d=curDoc(),x=d.nl.blocks[+b.dataset.i],j=+b.dataset.j,a=x.actus[j];x.actus.splice(j,1);touchDoc(d);renderNl();toast('Actu retirée.',()=>{x.actus.splice(j,0,a);touchDoc(d);renderNl()})},

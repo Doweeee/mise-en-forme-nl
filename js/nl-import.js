@@ -43,16 +43,16 @@ function notionBlocks(root){
  const open=titre=>{cur=Object.assign(nlBlock('article'),{titre,nonum:true,corps:[]});blocks.push(cur)};
  const add=it=>{if(!cur)open(null);cur.corps.push(it)};
  domLines(root).forEach(({kind,html})=>{
-  if(kind==='img'){add({t:'img',src:'',nom:''});return}
+  if(kind==='img'){add({t:'img',src:'',nom:'',taille:100,pos:'centre'});return}
   html=mdInline(html);let text=plainOf(html);
   const md=text.match(/^(#{1,3})\s+/);if(md){kind=['h1','h2','h3'][md[1].length-1];html=html.replace(/^\s*#{1,3}\s+/,'');text=plainOf(html)}
   else if(/^[-*•]\s+/.test(text)){kind='li';html=html.replace(/^\s*[-*•]\s+/,'')}
   const bt=text.match(/^bouton\s*:\s*(.*)$/i);
   if(bt){const a=html.match(/<a href="([^"]*)">([\s\S]*?)<\/a>/);const texte=a?plainOf(a[2]):bt[1].trim(),lien=a?a[1].replace(/&amp;/g,'&'):'';
    const last=cur&&cur.corps[cur.corps.length-1];
-   if(last&&last.t==='img')cur.corps[cur.corps.length-1]={t:'duo',src:last.src,nom:last.nom,texte,lien};else add({t:'btn',texte,lien});return}
+   if(last&&last.t==='img'&&(+last.taille||100)>=100)Object.assign(last,{taille:50,pos:'gauche'});add({t:'btn',texte,lien});return}
   const im=text.match(/^image\s*:?\s*(.*)$/i);
-  if(im&&/^image\s*:/i.test(text)){const v=im[1].trim();add(/^https?:\/\//.test(v)?{t:'img',src:v,nom:''}:{t:'img',src:'',nom:v});return}
+  if(im&&/^image\s*:/i.test(text)){const v=im[1].trim();add(Object.assign({t:'img',src:'',nom:'',taille:100,pos:'centre'},/^https?:\/\//.test(v)?{src:v}:{nom:v}));return}
   if(kind==='h1'){open(html);return}
   if(kind==='h2'||kind==='h3'){add({t:'h3',h:html});return}
   if(kind==='quote'){add({t:'quote',texte:text.replace(/^[«"]\s*|\s*[»"]$/g,''),auteur:''});return}

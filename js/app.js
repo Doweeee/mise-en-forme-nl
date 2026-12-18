@@ -19,6 +19,20 @@ Object.assign(ACT,{
   toast(`Newsletter remise à zéro (modèle « ${NLTPL.find(x=>x[0]===d.nl.tpl)[1]} »).`,()=>{Object.assign(d,keep);touchDoc(d);render()})}
 });
 
+/* Annuler / rétablir (Ctrl+Z, Ctrl+Y ou Ctrl+Maj+Z) : un historique des états de la newsletter.
+   Chaque modification est enregistrée après une courte pause de frappe. */
+const HIST={stack:[],i:-1,t:null};
+const nlState=()=>JSON.stringify(curDoc().nl);
+function histReset(){clearTimeout(HIST.t);HIST.stack=[nlState()];HIST.i=0}
+function histMark(){clearTimeout(HIST.t);HIST.t=setTimeout(histCommit,400)}
+function histCommit(){clearTimeout(HIST.t);HIST.t=null;const s=nlState();if(s===HIST.stack[HIST.i])return;HIST.stack.splice(HIST.i+1);HIST.stack.push(s);if(HIST.stack.length>300)HIST.stack.shift();HIST.i=HIST.stack.length-1}
+function histGo(step){histCommit();const j=HIST.i+step;if(j<0||j>=HIST.stack.length){toast(step<0?'Rien à annuler.':'Rien à rétablir.');return}
+ HIST.i=j;const d=curDoc();d.nl=JSON.parse(HIST.stack[j]);d.updated=nowIso();save();tbHide();renderNl()}
+document.addEventListener('keydown',e=>{
+ if(!(e.ctrlKey||e.metaKey)||e.altKey)return;const k=e.key.toLowerCase();if(k!=='z'&&k!=='y')return;
+ const t=e.target;if(t.matches?.('input,textarea,select')&&!t.closest?.('.nl-mail'))return;
+ e.preventDefault();histGo(k==='y'||e.shiftKey?1:-1)},true);
+
 /* Délégation des événements */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
  if(b.tagName==='INPUT'){ACT[b.dataset.act]?.(b,e);return}
@@ -40,5 +54,9 @@ const isOldDemo=d=>d&&d.title==='Exemple de newsletter'&&d.nl&&d.nl.objet==="Qui
 if(!S||!Array.isArray(S.docs)||!S.docs.length||isOldDemo(S.docs[0])){S={nextId:1,docs:[]};newDoc(newNl('actu',''),'')}
 /* Bandeau par défaut : toujours le mois en cours */
 {const d=curDoc();if(isDefTagline(d.nl.tagline)){d.nl.tagline=defTagline(d.nl.tpl,'');save()}}
+/* Anciennes lignes « image + bouton » (premières versions) : une image à gauche (50 %) et un bouton */
+{const d=curDoc(),fix=l=>Array.isArray(l)?l.flatMap(x=>x&&x.t==='duo'?[{t:'img',src:x.src||'',nom:x.nom||'',taille:50,pos:'gauche'},{t:'btn',texte:x.texte||'',lien:x.lien||''}]:[x]):l;
+ d.nl.blocks.forEach(b=>{if(b.corps)b.corps=fix(b.corps);(b.actus||[]).forEach(a=>{a.corps=fix(a.corps)})});save()}
 renderThemeBtn();
 render();
+histReset();
