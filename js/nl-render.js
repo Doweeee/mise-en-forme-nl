@@ -34,7 +34,8 @@ function fld(m,tag,style,path,val,ph,o={}){
    Une image placée sur le côté, juste avant ou après un bouton, se met sur la même ligne que lui. */
 const imgPct=it=>Math.max(5,Math.min(100,Math.round(+it.taille||100)));
 const imgW=it=>Math.round(620*imgPct(it)/100);
-const sideImg=it=>it&&it.t==='img'&&imgPct(it)<100&&(it.pos==='gauche'||it.pos==='droite');
+const PAIR_MAX=55;
+const sideImg=it=>it&&it.t==='img'&&imgPct(it)<=PAIR_MAX&&(it.pos==='gauche'||it.pos==='droite');
 function imgPairs(items){const p={},isB=x=>x&&x.t==='btn';
  items.forEach((it,i)=>{if(!sideImg(it)||p[i]!=null)return;if(isB(items[i+1])&&p[i+1]==null){p[i]=i+1;p[i+1]=i}else if(isB(items[i-1])&&p[i-1]==null){p[i]=i-1;p[i-1]=i}});return p}
 const BTN_S=()=>ST.btnA.replace('padding:14px 32px;','padding:14px 20px;');
@@ -50,9 +51,10 @@ function pairOut(img,bt,ctx){const n=++IMGN.n,bg=ctx.dark?'#222222':'#FFFFFF',W=
 /* Éditeur : une image, avec ses réglages (taille, position, adresse) */
 function imgEdit(it,path,k,inRow){const n=++IMGN.n,pct=imgPct(it),W=imgW(it),pos=it.pos||'centre';
  const pb=(v,l)=>`<button class="bb${pos===v?' on':''}" data-act="nlImgPos" data-z="${path}" data-k="${k}" data-v="${v}">${l}</button>`;
- const box=pct>=100&&!inRow?'width:calc(100% + 64px);margin:0 -32px;':`width:${W}px;max-width:100%;`+(inRow?'':pos==='gauche'?'margin-right:auto;':pos==='droite'?'margin-left:auto;':'margin:0 auto;');
- const hint=pct<100&&pos!=='centre'?'Sur le côté : se met sur la ligne du bouton juste avant ou après.':"Taille sous 100 % et Gauche ou Droite : l'image se place à côté d'un bouton voisin.";
- return `<div class="nl-img" contenteditable="false" data-img="1" data-n="${n}" data-src="${esc(it.src||'')}" data-nom="${esc(it.nom||'')}" data-taille="${pct}" data-pos="${pos}"><div class="nl-imgbox" style="${box}"><b>[Image ${n}]</b>${it.nom?`<i>${esc(it.nom)}</i>`:''}</div>
+ const full=pct>=100&&!inRow,real=/^https?:\/\//.test((it.src||'').trim());
+ const box=(full?'width:calc(100% + 64px);margin:0 -32px;':`width:${W}px;max-width:100%;`+(inRow?'':pos==='gauche'?'margin-right:auto;':pos==='droite'?'margin-left:auto;':'margin:0 auto;'))+(real?'':`aspect-ratio:${full?'16 / 9':'1 / 1'};`);
+ const hint=sideImg(it)?'Sur le côté : se met sur la ligne du bouton juste avant ou après.':`Jusqu'à ${PAIR_MAX} % et à Gauche ou Droite, l'image se place à côté d'un bouton voisin. La hauteur suit la largeur (proportions gardées).`;
+ return `<div class="nl-img" contenteditable="false" data-img="1" data-n="${n}" data-src="${esc(it.src||'')}" data-nom="${esc(it.nom||'')}" data-taille="${pct}" data-pos="${pos}"><div class="nl-imgbox${real?' real':''}${W<90&&!full?' tiny':''}" style="${box}">${real?`<img src="${esc(it.src.trim())}" alt="">`:`<b>[Image ${n}]</b>${it.nom?`<i>${esc(it.nom)}</i>`:''}`}</div>
  <div class="nl-imgctl"><label>Taille <input type="range" min="5" max="100" step="1" value="${pct}" data-imgk="taille" data-z="${path}" data-k="${k}" aria-label="Taille de l'image"><input type="number" min="5" max="100" step="1" value="${pct}" data-imgk="taille" data-z="${path}" data-k="${k}" aria-label="Taille de l'image en %"> %</label><span class="tbsep"></span>${pb('gauche','Gauche')}${pb('centre','Centre')}${pb('droite','Droite')}<span class="tbsep"></span><button class="bb tbdel" data-act="nlItemDel" data-z="${path}" data-k="${k}">Retirer</button>
  <input type="text" data-nlimg="${path}.${k}" value="${esc(it.src||'')}" placeholder="Adresse CiviCRM de l'image (facultatif)" aria-label="Adresse de l'image ${n}"><code>${esc((it.src||'').trim()||`[URL_IMAGE_${n}]`)}</code>
  <span class="tiny muted">${hint}</span></div></div>`}

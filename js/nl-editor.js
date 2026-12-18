@@ -151,7 +151,8 @@ function titleAt(z,k){
  else{const nb=Object.assign(nlBlock(b.t==='intro'?'article':b.t),{titre:it.h,court:'',nonum:!!b.nonum,fond:b.fond||'clair',corps:items.splice(k+1)});items.splice(k,1);nl.blocks.splice(i+1,0,nb)}
  tbHide();touchDoc(d);renderNl();
 }
-document.addEventListener('input',e=>{const f=e.target;if(f.dataset?.imgk!=='taille'||f.type!=='range')return;const box=f.closest('.nl-img'),v=Math.round(+f.value);const n=box.querySelector('input[type=number][data-imgk]');if(n)n.value=v;const b=box.querySelector('.nl-imgbox');if(b){const p=box.dataset.pos,row=!!box.closest('.nl-row');b.style.width=v>=100&&!row?'calc(100% + 64px)':Math.round(620*v/100)+'px';b.style.margin=v>=100&&!row?'0 -32px':row?'0':p==='gauche'?'0 auto 0 0':p==='droite'?'0 0 0 auto':'0 auto'}});
+/* Curseur de taille : le chiffre suit pendant le glissement, la taille s'applique au relâchement (la page ne bouge pas) */
+document.addEventListener('input',e=>{const f=e.target;if(f.dataset?.imgk!=='taille'||f.type!=='range')return;const n=f.closest('.nl-img')?.querySelector('input[type=number][data-imgk]');if(n)n.value=Math.round(+f.value)});
 document.addEventListener('change',e=>{const f=e.target;if(f.dataset?.imgk!=='taille')return;const d=curDoc(),it=getP(d.nl,f.dataset.z)[+f.dataset.k];if(!it)return;it.taille=Math.max(5,Math.min(100,Math.round(+f.value||100)));touchDoc(d);renderNl()});
 
 /* Événements propres à l'éditeur */
