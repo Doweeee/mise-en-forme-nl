@@ -38,7 +38,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(b.tagName==='INPUT'){ACT[b.dataset.act]?.(b,e);return}
  e.preventDefault();ACT[b.dataset.act]?.(b,e)});
 document.addEventListener('input',e=>{const f=e.target;
- if(f.dataset.nlbl){nlInput(f);if(f.dataset.k==='src'){const c=f.parentNode.querySelector('code');if(c)c.textContent=f.value.trim()||'[URL_IMAGE_'+c.dataset.n+']'}return}
+ if(f.dataset.nlbl){nlInput(f);f.closest('.nl-btn')?.classList.toggle('nolink',!f.value.trim());if(f.dataset.k==='src'){const c=f.parentNode.querySelector('code');if(c)c.textContent=f.value.trim()||'[URL_IMAGE_'+c.dataset.n+']'}return}
  if(f.dataset.nlimg){nlInput(f);const d=curDoc(),ks=f.dataset.nlimg.split('.'),k=+ks.pop(),it=getP(d.nl,ks.join('.'))[k];it.src=f.value;f.closest('[data-img]').dataset.src=f.value;const box=f.closest('[data-img]'),c=box.querySelector('code');if(c)c.textContent=f.value.trim()||`[URL_IMAGE_${box.dataset.n}]`;touchDoc(d);checksSoon();return}
  if(f.dataset.nlin!==undefined){const d=curDoc();setP(d.nl,f.dataset.nlin,f.value);touchDoc(d);checksSoon();if(f.dataset.nlin==='objet')renderChecks();return}
  if(f.isContentEditable&&f.closest('.nl-mail')){nlInput(f);return}
