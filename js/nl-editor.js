@@ -169,6 +169,20 @@ document.addEventListener('keydown',e=>{
  const rich=f.dataset.f&&!f.classList.contains('plain')||f.dataset.z;
  if(rich&&(e.metaKey||e.ctrlKey)&&['b','i'].includes(e.key.toLowerCase())){e.preventDefault();document.execCommand(e.key.toLowerCase()==='b'?'bold':'italic');nlInput(f)}
 });
+/* Plusieurs lignes collées dans une zone : insérées à l'endroit du curseur, puces et sous-titres compris */
+function pasteLines(z,lines){
+ const s=getSelection();if(!s.isCollapsed)document.execCommand('delete');nlInput(z);
+ const d=curDoc(),path=z.dataset.z,items=getP(d.nl,path),k=itemIdx(z),it=items[k];
+ const add=lines.map(l=>({t:l.kind==='li'?'li':/^h/.test(l.kind)?'h3':'p',h:l.html}));let at=items.length,n=0;
+ if(it&&['p','h3','li'].includes(it.t)){
+  const el=zoneItems(z)[k],r=s.getRangeAt(0),part=(a,b)=>{const q=document.createRange();q.selectNodeContents(el);if(a)q.setStart(r.endContainer,r.endOffset);if(b)q.setEnd(r.startContainer,r.startOffset);return sanInline(q.cloneContents(),true)};
+  const avant=part(false,true),apres=part(true,false);
+  if(plainOf(avant)){if(add[0].t==='p')add[0]={t:it.t,h:avant+add[0].h};else add.unshift({t:it.t,h:avant})}
+  n=plainOf(add[add.length-1].h).length;if(plainOf(apres))add[add.length-1].h+=apres;
+  items.splice(k,1,...add);at=k;
+ }else{items.push(...add);n=1e6}
+ touchDoc(d);renderNl({path,k:at+add.length-1,off:n});
+}
 /* Collage : gras, italique et liens gardés ; plusieurs paragraphes dans une zone de texte */
 document.addEventListener('paste',e=>{
  if(e.target.matches?.('input,textarea'))return;const f=e.target.closest?.('.nl-mail [contenteditable="true"]');if(!f)return;e.preventDefault();
@@ -177,8 +191,9 @@ document.addEventListener('paste',e=>{
  if(plain){document.execCommand('insertText',false,t.replace(/\s*\n\s*/g,' '));return}
  const lines=clipLines(html,t).filter(l=>l.html&&plainOf(l.html));if(!lines.length)return;
  const z=f.closest('.nlz')||(f.dataset.z?f:null);
+ if(z&&lines.length>1){pasteLines(z,lines.map(bulletOf));return}
  /* Les espaces en bord de collage sont perdus par le navigateur : insécables le temps de l'insertion */
- document.execCommand('insertHTML',false,z&&lines.length>1?lines.map(l=>`<p>${l.html}</p>`).join(''):lines.map(l=>l.html).join(' ').replace(/^ | $/g,'&nbsp;'));
+ document.execCommand('insertHTML',false,lines.map(l=>l.html).join(' ').replace(/^ | $/g,'&nbsp;'));
  nlInput(z||f);
 });
 window.addEventListener('scroll',tbPos,{passive:true});

@@ -27,13 +27,14 @@ function sanZone(z){
   if(c.nodeType===3){if(c.textContent.trim())items.push({t:'p',h:esc(c.textContent)});return}
   if(c.nodeType!==1||c.classList?.contains('nl-ui'))return;
   const ds=c.dataset||{};
-  if(ds.img){items.push({t:'img',src:(c.querySelector('[data-nlimg]')?.value??ds.src??'').trim(),nom:ds.nom||'',taille:+ds.taille||100,pos:ds.pos||'centre'});return}
+  if(ds.img){items.push({t:'img',src:(c.querySelector('[data-nlimg]')?.value??ds.src??'').trim(),lien:(c.querySelector('[data-imglien]')?.value||'').trim(),nom:ds.nom||'',taille:+ds.taille||100,pos:ds.pos||'centre'});return}
   if(ds.btn){items.push({t:'btn',texte:qtext(c,'texte'),lien:c.querySelector('input')?.value||''});return}
   if(ds.quote){items.push({t:'quote',texte:qtext(c,'texte'),auteur:qtext(c,'auteur')});return}
   const tag=c.tagName.toLowerCase();const t=tag==='h3'?'h3':c.classList.contains('nl-li')?'li':'p';
   const isBlock=['p','div','h3','h1','h2'].includes(tag);
   const h=(isBlock?sanInline(c,true):sanInline({childNodes:[c]},true)).replace(/<br>$/,'');
-  h.split('<br>').forEach(part=>items.push({t,h:part}));
+  /* Maj+Entrée : le saut de ligne reste dans le même paragraphe ou la même puce */
+  items.push({t,h});
  };
  /* Les rangées bouton + image contiennent deux éléments */
  z.childNodes.forEach(c=>{if(c.nodeType===1&&c.classList.contains('nl-row'))c.childNodes.forEach(x=>{if(x.nodeType===1)one(x)});else one(c)});

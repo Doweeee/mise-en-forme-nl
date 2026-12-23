@@ -48,7 +48,7 @@ function newNl(tpl,prevu){
 const nlOf=()=>{const d=curDoc();return d&&d.nl};
 function getP(o,path){return path.split('.').reduce((x,k)=>x==null?x:x[k],o)}
 function setP(o,path,v){const ks=path.split('.');const last=ks.pop();const t=ks.reduce((x,k)=>x[k],o);t[last]=v}
-const plainOf=c=>{const t=document.createElement('template');t.innerHTML=c||'';return t.content.textContent.replace(/\s+/g,' ').trim()};
+const plainOf=c=>{const t=document.createElement('template');t.innerHTML=(c||'').replace(/<br\s*\/?>/g,' ');return t.content.textContent.replace(/\s+/g,' ').trim()};
 const itemsEmpty=l=>!(l||[]).some(it=>it.t==='p'||it.t==='h3'||it.t==='li'?plainOf(it.h):it.t==='quote'?(it.texte||'').trim():['img','duo','btn'].includes(it.t));
 /* Numérotation des articles (modèle « Actualité en IA ») : un article peut être sans numéro */
 function nlNums(nl){let n=0;const num={};nl.blocks.forEach((b,i)=>{if(b.t==='article'&&!b.nonum)num[i]=++n});return{num,pn:n+1}}

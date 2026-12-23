@@ -40,13 +40,15 @@ function imgPairs(items){const p={},isB=x=>x&&x.t==='btn';
  items.forEach((it,i)=>{if(!sideImg(it)||p[i]!=null)return;if(isB(items[i+1])&&p[i+1]==null){p[i]=i+1;p[i+1]=i}else if(isB(items[i-1])&&p[i-1]==null){p[i]=i-1;p[i-1]=i}});return p}
 const BTN_S=()=>ST.btnA.replace('padding:14px 32px;','padding:14px 20px;');
 const imgSrc=(it,n)=>esc((it.src||'').trim()||`[URL_IMAGE_${n}]`);
+/* Image cliquable si un lien est renseigné */
+function imgLink(it,html){const u=(it.lien||'').trim();if(!u)return html;return `<a href="${esc(/^(https?:|mailto:|#|\{)/i.test(u)?u:'https://'+u)}" style="text-decoration:none;">${html}</a>`}
 function imgOut(it,ctx){const n=++IMGN.n,bg=ctx.dark?'#222222':'#FFFFFF';
- if(imgPct(it)>=100)return `<tr><td style="padding:0;"><img src="${imgSrc(it,n)}" alt="" style="width:100%;height:auto;display:block;" width="620" /></td></tr>`;
+ if(imgPct(it)>=100)return `<tr><td style="padding:0;">${imgLink(it,`<img src="${imgSrc(it,n)}" alt="" style="width:100%;height:auto;display:block;" width="620" />`)}</td></tr>`;
  const W=imgW(it),al=it.pos==='gauche'?'left':it.pos==='droite'?'right':'center';
- return `<tr><td align="${al}" style="padding:0${al==='center'?'':' 32px'};background-color:${bg};"><img alt="" src="${imgSrc(it,n)}" style="width:${W}px;max-width:100%;height:auto;display:block;${al==='center'?'margin:0 auto;':''}" width="${W}" /></td></tr>`}
+ return `<tr><td align="${al}" style="padding:0${al==='center'?'':' 32px'};background-color:${bg};">${imgLink(it,`<img alt="" src="${imgSrc(it,n)}" style="width:${W}px;max-width:100%;height:auto;display:block;${al==='center'?'margin:0 auto;':al==='right'?'margin:0 0 0 auto;':''}" width="${W}" />`)}</td></tr>`}
 function pairOut(img,bt,ctx){const n=++IMGN.n,bg=ctx.dark?'#222222':'#FFFFFF',W=imgW(img),right=img.pos==='droite',side=right?'right':'left';
  const btc=`<td align="${side}" style="padding:0;vertical-align:middle;text-align:${side};" valign="middle"><table align="${side}" border="0" cellpadding="0" cellspacing="0" role="presentation"><tbody><tr><td align="center" style="border-radius:3px;background-color:#F7931D;"><a href="${esc(bt.lien||'')}" style="${BTN_S()}">${typo((bt.texte||'').trim())}</a></td></tr></tbody></table></td>`;
- const imc=`<td style="width:${W}px;padding:${right?'0 0 0 12px':'0 12px 0 0'};vertical-align:middle;" valign="middle" width="${W+12}"><img alt="" src="${imgSrc(img,n)}" style="width:${W}px;height:auto;display:block;" width="${W}" /></td>`;
+ const imc=`<td style="width:${W}px;padding:${right?'0 0 0 12px':'0 12px 0 0'};vertical-align:middle;" valign="middle" width="${W+12}">${imgLink(img,`<img alt="" src="${imgSrc(img,n)}" style="width:${W}px;height:auto;display:block;" width="${W}" />`)}</td>`;
  return `<tr><td align="center" style="padding:0 0 0 0;background-color:${bg};"><table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation"><tbody><tr>${right?btc+imc:imc+btc}</tr></tbody></table></td></tr>`}
 /* Éditeur : une image, avec ses réglages (taille, position, adresse) */
 function imgEdit(it,path,k,inRow){const n=++IMGN.n,pct=imgPct(it),W=imgW(it),pos=it.pos||'centre';
@@ -56,7 +58,7 @@ function imgEdit(it,path,k,inRow){const n=++IMGN.n,pct=imgPct(it),W=imgW(it),pos
  const hint=sideImg(it)?'Sur le côté : se met sur la ligne du bouton juste avant ou après.':`Jusqu'à ${PAIR_MAX} % et à Gauche ou Droite, l'image se place à côté d'un bouton voisin. La hauteur suit la largeur (proportions gardées).`;
  return `<div class="nl-img" contenteditable="false" data-img="1" data-n="${n}" data-src="${esc(it.src||'')}" data-nom="${esc(it.nom||'')}" data-taille="${pct}" data-pos="${pos}"><div class="nl-imgbox${real?' real':''}${W<90&&!full?' tiny':''}" style="${box}">${real?`<img src="${esc(it.src.trim())}" alt="">`:`<b>[Image ${n}]</b>${it.nom?`<i>${esc(it.nom)}</i>`:''}`}</div>
  <div class="nl-imgctl"><label>Taille <input type="range" min="5" max="100" step="1" value="${pct}" data-imgk="taille" data-z="${path}" data-k="${k}" aria-label="Taille de l'image"><input type="number" min="5" max="100" step="1" value="${pct}" data-imgk="taille" data-z="${path}" data-k="${k}" aria-label="Taille de l'image en %"> %</label><span class="tbsep"></span>${pb('gauche','Gauche')}${pb('centre','Centre')}${pb('droite','Droite')}<span class="tbsep"></span><button class="bb tbdel" data-act="nlItemDel" data-z="${path}" data-k="${k}">Retirer</button>
- <input type="text" data-nlimg="${path}.${k}" value="${esc(it.src||'')}" placeholder="Adresse CiviCRM de l'image (facultatif)" aria-label="Adresse de l'image ${n}"><code>${esc((it.src||'').trim()||`[URL_IMAGE_${n}]`)}</code>
+ <input type="text" data-nlimg="${path}.${k}" value="${esc(it.src||'')}" placeholder="Adresse CiviCRM de l'image (facultatif)" aria-label="Adresse de l'image ${n}"><input type="text" data-nlbl="1" data-imglien="1" value="${esc(it.lien||'')}" placeholder="Lien au clic sur l'image (https://…, facultatif)" aria-label="Lien de l'image ${n}"><code>${esc((it.src||'').trim()||`[URL_IMAGE_${n}]`)}</code>
  <span class="tiny muted">${hint}</span></div></div>`}
 function zone(m,path,items,o){
  const ctx=o.ctx||{dark:false},sp=o.p||ST.p,sh=ctx.dark?ST.h3Dark:ST.h3,sl=ctx.dark?ST.liDark:ST.li;

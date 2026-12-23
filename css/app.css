@@ -196,3 +196,7 @@ span.nlf:empty{display:inline-block;min-width:60px}
 .nl-btnui input{width:300px;padding:5px 8px;font-size:13px;background:#FFFFFF;color:#222222;border:1px solid #E5DFD5;border-radius:4px}
 .nl-x{border:none;background:none;width:26px;height:26px;border-radius:6px;cursor:pointer;color:#B3261E;font:700 14px/1 var(--font-body)}
 .nl-x:hover{background:#FBE5E2}
+
+/* Puces : même espacement que dans le HTML exporté */
+.nl-mail .nl-li{margin:0}
+.nl-mail .nl-li:not(:has(+ .nl-li)){margin-bottom:28px}
